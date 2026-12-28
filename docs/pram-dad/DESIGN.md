@@ -40,6 +40,7 @@ Events are drawn from needs, age, place, weather and time of day. The baby is un
 - Crying is a puzzle. Check nappy, food, sleep, temperature and noise. A good guess is rewarded.
 - The poo explosion comes at most once a day. Find a changing table, use the bag, bin the nappy. Forget spare clothes and Dad's scarf is called into service.
 - Dropped dummy, lost toy, asleep one minute before the destination.
+- The baby is the wildcard. Each day holds at least one surprise that no plan covers, and every surprise can be recovered from.
 - Nothing bad happens to the baby. Being slow costs comfort, time and points.
 
 ## 4. Honest distance makes 10 km fun
@@ -70,15 +71,27 @@ A sample Episode 1 day: leave 08:30, home by 17:30, 540 minutes.
 
 Late home means a cold dinner and a rushed bath. It lowers the score and gets a joke. It never gets a telling off.
 
-## 6. The pram makes London a puzzle
+## 6. London is a playground, and the pram makes it a puzzle
+
+There is no fixed route. A day has a spine (home, London, 10 km, home) and the player chooses everything between. Each district hides things worth finding: a view, a busker the baby loves, a smooth cut-through, a quiet bench, a changing table nobody knows about. What Dad finds goes in his notebook and helps on later days.
 
 Four routes are offered: fastest, step-free, easiest for the pram and best for the baby. Each shows distance, time, steps, surface and what is unknown.
 
 At a flight of steps without a lift there are always three choices: go round, take the slow bump down, or ask for help. Strangers may help, apologise or be in a rush. Another parent always understands. Help is never the only way forward.
 
-## 7. Dad has needs too
+## 7. Dad is a character, and the day shows on him
 
-Energy and morale. Coffee restores both, at a cost in time and, later, sleep. Cafes in the game have invented names and are marked as invented. Real public places, such as parks, stations, museums and public toilets, use real names and carry the date of their source.
+He is hopeful, over-prepared and always one coffee short. He talks to the baby all day, and the baby is a tough crowd. He never loses his temper with the baby.
+
+| What the player sees | What drives it |
+|---|---|
+| Tired eyes, a slower push, yawns at the wrong moment | Low energy |
+| Humming, a spring in the step, showing off to strangers | High morale |
+| The long look at a cafe window | Too long since coffee |
+| Milk on the shoulder, carrot on the sleeve, a scarf that did its duty | What has happened today. It stays until he gets home |
+| New clothes each episode: from ironed shirt to whatever was clean | The baby's age |
+
+Coffee restores energy and morale, at a cost in time and, later, sleep. Cafes in the game have invented names and are marked as invented. Real public places, such as parks, stations, museums and public toilets, use real names and carry the date of their source.
 
 ## 8. Hazards are weather and people, not villains
 
@@ -97,5 +110,7 @@ Rain, wind, cold mornings, crowds, bikes on the pavement, bins, roadworks, queue
 Gold Dad at 85, Silver at 65, Bronze at 45. Below that is **Still a Good Dad**, because he is. Missing a target never blocks the next day. Achievements follow the brief's list.
 
 ## 10. It looks like a warm picture book of London
+
+All characters are original designs. The baby must not look like any known cartoon, toy or nursery-rhyme baby. Pictures gathered for inspiration set the mood and are never copied or used as assets.
 
 Rounded people with expressive faces, soft light, wet pavements and a pram with character. Large buttons, high contrast, captions for every sound cue, one-thumb play and a switch that slows the needs down. The player can choose who Dad is: his look, clothes and pram.

@@ -4,6 +4,8 @@
 
 ## What the player does
 
+Steps 4 to 7 can be done in any order. There is no marked path, and there are three small things to discover.
+
 1. Picks a home station from nine.
 2. Packs the bag. There is never quite enough room.
 3. Takes the train to Blackfriars, with a baby who has just woken up.
@@ -21,8 +23,8 @@ It is a shortened Episode 1 day of about ten minutes with a 5 km target. The ful
 | In | Out for now |
 |---|---|
 | One district, one small station hall, one cafe corner, one changing room | The rest of London |
-| Dad, pram and a newborn with five faces | Other ages, clothes and prams |
-| Four of the needs: food, tiredness, cleanliness, comfort | The other four |
+| Dad with four moods and stains that last the day, a pram and a newborn with five faces | Other ages, clothes and prams |
+| One surprise a day that no plan covers. Four of the needs: food, tiredness, cleanliness, comfort | The other four |
 | Steps with three choices, and a stranger who may help | The four-way route planner |
 | Rain | Wind and cold |
 | Saves, sound, captions | Purchases, achievements |
