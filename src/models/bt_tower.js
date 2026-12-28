@@ -1,8 +1,8 @@
 // BT Tower, Fitzrovia: concrete core, glass drum, open aerial galleries, the restaurant ring, the wrap-round screen and the mast.
 // The screen is one sheet of words and sprites drawn once; a shader moves it, so nothing is uploaded while riding.
 export const meta = {
-  id: 'bt_tower', name: 'BT Tower',
-  about: 'Opened in 1965 as the Post Office Tower; its restaurant near the top slowly turned while people ate.',
+  id: 'bt_tower', name: 'The Telecom Tower',
+  about: 'Opened in 1965 to pass telephone calls across the country. Its restaurant near the top slowly turned while people ate.',
   kind: 'landmark',
   at: [51.5215, -0.1389],
   replaces: [27534, 27967, 27968, 27969, 27970, 27971, 27972, 27973],

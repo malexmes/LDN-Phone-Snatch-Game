@@ -1,7 +1,7 @@
 // Ye Olde Cheshire Cheese, 145 Fleet Street: black timber pub front under yellow brick, the round lantern, and the covered way into Wine Office Court.
 // Drawn in wall frames: x to the viewer's right, y up, z out towards the viewer. The street front runs x 0..5.8; the court front is a second frame.
 export const meta = {
-  id: 'cheshire_cheese', name: 'Ye Olde Cheshire Cheese',
+  id: 'cheshire_cheese', name: 'Ye Olde Cheddar Cheese',
   about: 'Rebuilt in 1667, the year after the Great Fire. The way in is up the alley, Wine Office Court, where a board lists the reigns it has seen.',
   kind: 'landmark', at: [51.514297, -0.107183], replaces: [1172],
 };
@@ -16,12 +16,12 @@ function drawLit(c) {
   c.fillStyle = '#0f0c0a'; c.fillRect(0, 0, 2048, 1024);
   // fascia: gilt letters with a red shadow on black
   c.strokeStyle = '#a67c2c'; c.lineWidth = 5; c.strokeRect(16, 16, 2016, 158); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `bold 122px ${SERIF}`;
-  c.fillStyle = '#5d1a12'; c.fillText('YE OLDE CHESHIRE CHEESE', 1029, 104, 1900); c.fillStyle = '#e3bc62'; c.fillText('YE OLDE CHESHIRE CHEESE', 1024, 98, 1900);
+  c.fillStyle = '#5d1a12'; c.fillText('YE OLDE CHEDDAR CHEESE', 1029, 104, 1900); c.fillStyle = '#e3bc62'; c.fillText('YE OLDE CHEDDAR CHEESE', 1024, 98, 1900);
   // lantern face
   c.save(); c.translate(400, 600); const g = c.createRadialGradient(0, 0, 40, 0, 0, 400); g.addColorStop(0, '#fff3d0'); g.addColorStop(.7, '#f6e2ae'); g.addColorStop(1, '#d9b873'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 400, 0, 7); c.fill();
   c.strokeStyle = '#1b1410'; c.lineWidth = 9; for (const r of [377, 232]) { c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke(); }
   const ring = (t, a0, a1, r, up) => [...t].forEach((q, i) => { const a = a0 + (a1 - a0) * i / (t.length - 1); c.save(); c.rotate(a); c.translate(0, up ? -r : r); c.fillText(q, 0, 0); c.restore(); });
-  c.fillStyle = '#17110d'; c.font = `bold 104px ${SERIF}`; ring('YE OLDE CHESHIRE', -1.72, 1.72, 304, true); ring('CHEESE', .74, -.74, 304, false);
+  c.fillStyle = '#17110d'; c.font = `bold 104px ${SERIF}`; ring('YE OLDE CHEDDAR', -1.72, 1.72, 304, true); ring('CHEESE', .74, -.74, 304, false);
   c.fillStyle = '#8c1c14'; c.font = `bold 88px ${SERIF}`; c.fillText('REBUILT', 0, -58, 400); c.font = `bold 150px ${SERIF}`; c.fillText('1667', 0, 62, 400); c.restore();
   // the bar inside: dark panelling, a coal fire, bottles, a portrait
   const [X, Y, w, h] = R_ROOM; c.save(); c.translate(X, Y); c.beginPath(); c.rect(0, 0, w, h); c.clip(); c.fillStyle = '#4d2f18'; c.fillRect(0, 0, w, h);
@@ -35,7 +35,7 @@ function drawLit(c) {
 }
 function drawDull(c) {
   c.fillStyle = '#14110e'; c.fillRect(0, 0, 1024, 1024); c.textAlign = 'center'; c.textBaseline = 'middle';
-  c.strokeStyle = '#b48a37'; c.lineWidth = 7; c.strokeRect(18, 18, 584, 988); c.fillStyle = '#e0bb66'; c.font = `bold 58px ${SERIF}`; c.fillText('YE OLDE', 310, 76); c.fillText('CHESHIRE CHEESE', 310, 138, 540); c.fillStyle = '#d8d0bd'; c.font = `bold 46px ${SERIF}`; c.fillText('REBUILT 1667', 310, 204); c.font = `italic 30px ${SERIF}`; c.fillText('and open in the reigns of', 310, 252);
+  c.strokeStyle = '#b48a37'; c.lineWidth = 7; c.strokeRect(18, 18, 584, 988); c.fillStyle = '#e0bb66'; c.font = `bold 58px ${SERIF}`; c.fillText('YE OLDE', 310, 76); c.fillText('CHEDDAR CHEESE', 310, 138, 540); c.fillStyle = '#d8d0bd'; c.font = `bold 46px ${SERIF}`; c.fillText('REBUILT 1667', 310, 204); c.font = `italic 30px ${SERIF}`; c.fillText('and open in the reigns of', 310, 252);
   c.font = `32px ${SERIF}`; REIGNS.forEach(([n, y], i) => { const v = 304 + i * 43; c.fillStyle = '#e0bb66'; c.textAlign = 'left'; c.fillText(n, 62, v); c.textAlign = 'right'; c.fillStyle = '#d8d0bd'; c.fillText(String(y), 558, v); });
   c.fillStyle = '#e9e7df'; c.fillRect(630, 0, 394, 104); c.strokeStyle = '#1a1a1a'; c.lineWidth = 4; c.strokeRect(638, 8, 378, 88); c.textAlign = 'center'; c.fillStyle = '#141414'; c.font = "bold 40px Cabin, 'Gill Sans', sans-serif"; c.fillText('WINE OFFICE COURT', 827, 42, 350); c.fillStyle = '#a8201c'; c.font = "bold 28px Cabin, 'Gill Sans', sans-serif"; c.fillText('EC4', 827, 77);
   { c.fillStyle = '#a3987a'; c.fillRect(630, 400, 394, 624); c.save(); c.beginPath(); c.rect(630, 400, 394, 624); c.clip(); c.translate(827, 520); c.scale(1, 1.5); const g = c.createRadialGradient(0, 0, 10, 0, 0, 230); g.addColorStop(0, '#f0dcab'); g.addColorStop(.45, '#cfc09a'); g.addColorStop(1, 'rgba(163,152,122,0)'); c.fillStyle = g; c.fillRect(-300, -300, 600, 800); c.restore(); } // smoke-stained plaster in lamplight

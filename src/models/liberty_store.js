@@ -2,7 +2,7 @@
 // Walls are drawn in "wall frames": x runs to the viewer's right along the wall, y up, z out towards the viewer.
 import { walls } from './_walls.js';
 export const meta = {
-  id: 'liberty_store', name: 'Liberty',
+  id: 'liberty_store', name: 'The Timbered Store',
   about: 'Built in 1924 with timbers from two old warships, HMS Impregnable and HMS Hindustan. A gilded Mayflower sails above the gable.',
   kind: 'landmark', at: [51.5139, -0.1402], replaces: [1003],
   // the flower stall either side of the main door

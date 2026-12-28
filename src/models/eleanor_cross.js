@@ -1,4 +1,5 @@
-// The Eleanor Cross on the Charing Cross station forecourt: a scan in two pieces (the lowest stage is one clean half, used twice), with modelled lamps, setts and finial.
+// Three diminishing stages of Gothic stonework on eight steps: shields, then queens under canopies, then a crocketed spire and a cross. Our own work, worked out from numbers.
+import { bag, archBand, carved, person, figure } from './_own.js';
 const YAW = .853, COS = Math.cos(YAW), SIN = Math.sin(YAW), turn = ([x, z]) => [x * COS + z * SIN, z * COS - x * SIN]; // square to the station front
 const LAMP = 2.24, PAVE = 2.72, corners = r => [[-r, -r], [r, -r], [r, r], [-r, r]];
 export const meta = {
@@ -7,59 +8,17 @@ export const meta = {
   at: [51.50844, -0.12529], replaces: [],
   solid: [Array.from({ length: 8 }, (_, i) => { const a = (i + .5) * Math.PI / 4; return turn([Math.cos(a) * 2.6, Math.sin(a) * 2.6]); }), ...corners(LAMP).map(c => corners(.2).map(d => turn([c[0] + d[0], c[1] + d[1]])))],
 };
-
-const skins = new Map(); // scanned stone, softly lit from the forecourt after dark
-const lit = (k, list) => list.map(p => {
-  let m = skins.get(p.mat); if (!m) {
-    m = p.mat.clone(); m.side = k.THREE.DoubleSide; m.shadowSide = k.THREE.BackSide; m.roughness = .9; m.name = 'eleanor stone';
-    m.onBeforeCompile = s => {
-      s.uniforms.uNight = k.U.uNight;
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 eY;').replace('#include <begin_vertex>', '#include <begin_vertex>\neY = vec2(position.y, normal.y);');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 eY; uniform float uNight;').replace('#include <map_fragment>', `#include <map_fragment>
-{ float l = max(dot(diffuseColor.rgb, vec3(.3, .59, .11)), .001), w = 1. - smoothstep(.86, 1.02, eY.x); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.07, .99, .86) * .2 * pow(l / .2, .55), w * .85); }`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3(1., .76, .48) * uNight * (.07 + .34 * exp(-pow((eY.x - 3.2) * .24, 2.))) * (.7 - .4 * eY.y);');
-    }; m.customProgramCacheKey = () => 'eleanor'; skins.set(p.mat, m);
-  } return { ...p, mat: m };
-});
-
-function lamp(k) { // cast-iron post with a ribbed globe, 3.3 m
-  const B = 0x15181a, ring = (R, r, ...at) => k.paint(new k.THREE.TorusGeometry(R, r, 5, 22), B, ...at), iron = [
-    k.box(.34, .07, .34, B, 0, .035), k.lathe([[.15, .07], [.155, .2], [.12, .25], [.11, .5], [.13, .54], [.13, .6], [.075, .68], [.06, .74]], B, 8),
-    k.lathe([[.052, .74], [.046, 1.5], [.062, 1.52], [.062, 1.57], [.042, 1.6], [.034, 2.3], [.055, 2.33], [.055, 2.37], [.03, 2.42], [.05, 2.48], [.13, 2.55], [.15, 2.6], [.13, 2.62]], B, 10),
-    k.lathe([[.15, 3.05], [.165, 3.08], [.1, 3.14], [.06, 3.2], [.035, 3.23], [.05, 3.27], [.03, 3.31], [.012, 3.38], [0, 3.46]], B, 10),
-    ring(.272, .011, 0, 2.83, 0, Math.PI / 2, 0, 0),
-    ...k.around(8, .118, () => k.box(.014, .24, .018, 0x1c2022, 0, .38)),
-  ];
-  for (let i = 0; i < 4; i++) iron.push(ring(.268, .009, 0, 2.83, 0, 0, i * Math.PI / 4, 0));
-  return { iron, globe: k.ball(.258, 0xffe2b0, 0, 2.83, 0) };
-}
-
-const setts = (c, w, h) => { // pinkish granite setts, worn and stained
-  c.fillStyle = '#4b4744'; c.fillRect(0, 0, w, h); const H = i => { const s = Math.sin(i * 12.9898) * 43758.5453; return s - Math.floor(s); }, n = 26, rh = h / n, bw = w / 18;
-  for (let j = 0; j < n; j++) for (let i = -1; i < 19; i++) { const q = j * 57 + i, v = 104 + H(q) * 46, t = H(q + .37) * 12; c.fillStyle = `rgb(${v + 7 + t | 0},${v | 0},${v - 5 | 0})`; c.beginPath(); c.roundRect((i + (j % 2) * .5) * bw + 2.5 + H(q + .7) * 2, j * rh + 2.5, bw - 6, rh - 5, 5); c.fill(); }
-  const g = c.createRadialGradient(w / 2, h / 2, w * .36, w / 2, h / 2, w * .56); g.addColorStop(0, 'rgba(28,24,20,.5)'); g.addColorStop(1, 'rgba(28,24,20,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h);
-};
-
-function finial(k) { // the stone cross at the tip
-  const S = 0xaaa89c, y = 21.0;
-  return [k.lathe([[.05, 0], [.1, .06], [.05, .12], [.04, .2]], S, 8, 0, y - .02), k.box(.075, .5, .075, S, 0, y + .36), k.box(.34, .075, .07, S, 0, y + .42), ...[[-.19, .42], [.19, .42], [0, .63]].map(([x, h]) => k.box(.095, .095, .09, S, x, y + h, 0, 0, 0, Math.PI / 4))];
-}
-
-const core = k => k.put(k.lathe([[2.18, 0], [2.08, .3], [1.89, .74], [1.8, .95], [1.74, 1.17], [1.46, 1.6], [1.38, 2.05], [1.19, 2.7], [1.15, 5.6], [0, 5.75]].map(([d, y]) => [d * 1.082, y]), 0x857d70, 8), { rot: [0, Math.PI / 8, 0] }); // stone behind the joints of the scan
-
 export async function build(k, detail) {
-  const spin = [0, YAW, 0], stone = finial(k), iron = [], glow = [], G = 0x8a837b;
-  if (detail) {
-    for (const [x, z] of corners(LAMP)) { iron.push(k.cyl(.04, .09, 2.6, 0x15181a, 5, x, 1.3, z), k.cyl(.02, .14, .3, 0x15181a, 5, x, 3.2, z)); glow.push(k.ball(.26, 0xffe2b0, x, 2.83, z)); }
-    return { joints: { all: { at: [0, 0, 0], rot: spin, parts: { plain: [k.box(PAVE * 2, .08, PAVE * 2, G, 0, .04), ...stone], paint: iron, glow }, extra: lit(k, await k.scan('eleanor_cross_far')) } } };
-  }
-  const [low, high] = await Promise.all([k.scan('eleanor_cross_base'), k.scan('eleanor_cross')]);
-  for (const [x, z] of corners(LAMP)) { const l = lamp(k); iron.push(k.put(l.iron, { at: [x, .08, z] })); glow.push(k.put(l.globe, { at: [x, .08, z] })); }
-  const kerb = [0, 1, 2, 3].flatMap(s => Array.from({ length: 5 }, (_, i) => { const L = PAVE * 2 / 5; return k.put(k.box(L - .012, .14, .24, new k.THREE.Color(G).multiplyScalar(.92 + k.hash(s, i) * .2).getHex()), { at: [(i - 2) * L * Math.cos(s * Math.PI / 2) + (PAVE - .12) * Math.sin(s * Math.PI / 2), .025, -(i - 2) * L * Math.sin(s * Math.PI / 2) + (PAVE - .12) * Math.cos(s * Math.PI / 2)], rot: [0, s * Math.PI / 2, 0] }); }));
-  const top = k.put(k.card(PAVE * 2 - .46, PAVE * 2 - .46), { at: [0, .085, 0], rot: [-Math.PI / 2, 0, 0] });
-  return {
-    joints: {
-      all: { at: [0, 0, 0], rot: spin, parts: { plain: [...kerb, ...stone, core(k)], paint: iron, glow }, extra: [k.decal(top, 1024, 1024, setts, { key: 'eleanor-setts', rough: .85 }), ...lit(k, high), ...lit(k, low)] },
-      half: { at: [0, 0, 0], rot: [0, YAW + Math.PI, 0], extra: lit(k, low) },
-    },
-  };
+  const far = !!detail, { box, put, oct, lathe, plate } = k, { parts, add } = bag(), ST = 0xb3a78f, DK = 0x94886f, IRON = 0x15171a;
+  add('plain', box(PAVE * 2, .1, PAVE * 2, 0x8b8b88, 0, .03, 0), oct([[2.25, .05], [2.25, .38], [2.0, .38], [2.0, .7], [1.75, .7], [1.75, 1.0], [0, 1.0]], DK));
+  const stage = (r, y0, y1, open) => { const w = 2 * r * Math.tan(Math.PI / 8), h = y1 - y0; add('plain', oct([[r * .93, y0], [r * .93, y1], [0, y1]], ST), oct([[r * 1.1, y0 - .05], [r * 1.1, y0 + .14], [r, y0 + .28]], DK), oct([[r, y1 - .25], [r * 1.12, y1 - .1], [r * 1.12, y1 + .06], [0, y1 + .06]], DK));
+    add('plain', k.around(8, r * .93, () => [put(archBand(k, w * .62, h * .72, w * .08, .16, DK, 'pointed'), { at: [0, y0 + .28, .05] }), put(plate([[-w * .46, 0], [w * .46, 0], [0, h * .34]], .14, ST), { at: [0, y0 + .28 + h * .7, .1] }), ...(open || far ? [] : [put(plate([[-.14, .12], [.14, .12], [.14, -.05], [0, -.2], [-.14, -.05]], .06, 0x7d725e), { at: [0, y0 + .28 + h * .4, .1] })])]));
+    add('plain', k.around(8, r / Math.cos(Math.PI / 8), () => [box(.2, h, .24, ST, 0, y0 + h / 2, 0), put(k.spire(.13, 0, h * .42, DK, 4), { at: [0, y1, 0] })], Math.PI / 8)); };
+  stage(1.45, 1.0, 4.9); stage(1.24, 5.0, 8.4); stage(.98, 8.6, 12.4, 1);
+  { const q = figure(k, person({ robe: 1, crown: 1, cloak: 1, R: [[.31, 1.2, .1], [.2, 1.36, .24]] }), far ? .14 : .05, far ? .12 : .03, carved(k, 0xc4b89f)); add('plain', k.around(8, 1.12, () => put(k.copy(q), { at: [0, 9.0, 0], scale: 1.22 })).filter((_, i) => i % 2 === 0)); }
+  const S = (y0, y1, r0, r1) => { add('plain', oct([[r0, y0], [r1, y1]], ST)); if (!far) for (let j = 1; j < 9; j++) { const t = j / 9, r = r0 + (r1 - r0) * t; add('plain', k.around(8, r / Math.cos(Math.PI / 8) + .03, () => k.box(.09, .13, .16, DK, 0, y0 + (y1 - y0) * t, 0, .5), Math.PI / 8)); } }; add('plain', oct([[.72, 12.4], [.66, 14.6], [.78, 14.75], [0, 14.8]], ST)); add('plain', k.around(8, .66, () => put(plate([[-.26, 0], [.26, 0], [0, .8]], .1, DK), { at: [0, 13.9, .06] }))); S(14.7, 20.4, .6, .08);
+  add('gold', lathe([[.06, 20.3], [.15, 20.5], [.05, 20.65]], 0xa88c4e, 8), box(.07, 1.15, .07, 0xa88c4e, 0, 21.12, 0), box(.6, .07, .07, 0xa88c4e, 0, 21.3, 0));
+  for (const [x, z] of corners(LAMP)) { add('paint', lathe([[.2, .05], [.17, .3], [.09, .42], [.07, 2.2], [.11, 2.3], [.05, 2.4]], IRON, 8, x, 0, z), box(.32, .05, .32, IRON, x, 3.0, z)); add('glow', box(.25, .42, .25, 0xffdf9e, x, 2.72, z)); add('paint', put(k.spire(.18, 0, .26, IRON, 4), { at: [x, 3.0, z] })); }
+  for (let i = 0; i < 4; i++) { const g = [box(LAMP * 2, .05, .05, IRON, 0, 1.0, LAMP), box(LAMP * 2, .04, .04, IRON, 0, .3, LAMP), ...Array.from({ length: far ? 14 : 28 }, (_, j, n = far ? 14 : 28) => k.bar([-LAMP + .2 + j * (LAMP * 2 - .4) / (n - 1), .08, LAMP], [-LAMP + .2 + j * (LAMP * 2 - .4) / (n - 1), 1.18, LAMP], .013, IRON, 4))]; add('paint', put(g, { rot: [0, i * Math.PI / 2, 0] })); }
+  return { parts: {}, joints: { all: { at: [0, 0, 0], rot: [0, YAW, 0], parts } } };
 }

@@ -1,4 +1,4 @@
-// London Phone Snatcher: the soundtrack. An original piece, written here as lists of notes and played by oscillators: no recordings, nothing to license.
+// Vigilante Man: the soundtrack. An original piece, written here as lists of notes and played by oscillators: no recordings, nothing to license.
 // G minor at 138 beats a minute in half time: a sliding sub bass, a clap on the three, restless hi-hats, a cold bell tune. When the police are after you a pulse and more hats come in.
 const BPM = 138, STEP = 60 / BPM / 4, BARS = 8, AHEAD = .5, hz = m => 440 * 2 ** ((m - 69) / 12);
 

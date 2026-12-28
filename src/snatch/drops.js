@@ -1,4 +1,4 @@
-// London Phone Snatcher: the fences, where a bag of phones turns into money. Each is a green beam on a street; the list is in copy.js.
+// Vigilante Man: the fences, where a bag of phones turns into money. Each is a green beam on a street; the list is in copy.js.
 import * as THREE from 'three';
 import { region } from '../region.js';
 import { project } from '../data.js';

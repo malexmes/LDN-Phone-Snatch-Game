@@ -1,30 +1,30 @@
-// The startup tour: twenty-one real London offices, in riding order from Soho to Victoria. Buildings from londonstartupmap.com (public pages, December 2026); the lines are ours.
-// Names are lettered plainly on a slate by the door. No logos: these are signposts, not adverts.
+// The office tour: twenty-one offices in riding order from Soho to Victoria. Every firm is made up.
+// Names are lettered plainly on a slate by the door. 
 import * as THREE from 'three';
 import { lettering } from './lean.js';
 import { project, U } from './data.js';
-export const STARTUPS = [ // name, lat, lon, address, line
-  ['ElevenLabs', 51.51333, -.13616, '33 Broadwick Street', 'Voices made by computer that sound like people.'],
-  ['Octopus Energy', 51.51578, -.13844, '164-182 Oxford Street', 'Green power for the home.'],
-  ['Google', 51.515655, -.12775, 'Central Saint Giles', 'Search, maps and more, in the brightest offices in town.'],
-  ['Nothing', 51.52276, -.1162, '21a John Street', 'Phones and earphones you can see inside.'],
-  ['Depop', 51.52038, -.10554, '20 Farringdon Road', 'Where wardrobes go to be sold on.'],
-  ['Papier', 51.51571, -.10241, 'Old Bailey, EC4', 'Notebooks and cards. Paper, on purpose.'],
-  ['Stripe', 51.51418, -.09355, '107 Cheapside', 'Payments for shops on the internet.'],
-  ['Anthropic', 51.51424, -.09401, '107 Cheapside', 'An AI lab with a London office.'],
-  ['Mistral AI', 51.51423, -.09072, '11 Old Jewry', 'AI from Paris, with a desk by the Bank.'],
-  ['Tractable', 51.51492, -.08682, 'Warnford Court', 'Software that looks at a dented car and names the price.'],
-  ['Plaid', 51.52232, -.08527, '25 Worship Street', 'The wiring between apps and bank accounts.'],
-  ['Wise', 51.52233, -.08343, '65 Clifton Street', 'Money sent abroad without the sting.'],
-  ['Monzo', 51.52104, -.08118, '5 Appold Street', 'The bank with the hot coral card.'],
-  ['Isomorphic Labs', 51.51987, -.07838, '280 Bishopsgate', 'Looking for new medicines with AI.'],
-  ['Improbable', 51.51967, -.07692, '10 Bishops Square', 'Builders of virtual worlds. This one is ours.'],
-  ['Lovable', 51.52003, -.07043, '68 Hanbury Street', 'Say what you want and it writes the app.'],
-  ['Deliveroo', 51.51011, -.09124, '1 Cousin Lane', 'Dinner by bike. You know the feeling.'],
-  ['Laka', 51.50468, -.08855, '20 St Thomas Street', 'Bike insurance shared between riders.'],
-  ['Forest', 51.49973, -.09943, '207 Southwark Bridge Road', 'The green electric hire bikes. A friendly rival.'],
-  ['OpenAI', 51.4999, -.13348, '50 Broadway', 'The makers of ChatGPT.'],
-  ['Cleo', 51.49406, -.15125, '54a Elizabeth Street', 'An assistant that tells you off about money.'],
+export const STARTUPS = [ // name, lat, lon, street, line
+  ['Echo & Daughters', 51.51333, -.13616, 'Broadwick Street', 'They repeat what you say, for a fee.'],
+  ['Kettle Futures', 51.51578, -.13844, 'Oxford Street', 'Investing in tea that has not been made yet.'],
+  ['Department of Spare Buttons', 51.515655, -.12775, 'St Giles High Street', 'Four floors. Mostly beige.'],
+  ['The Beige Phone Company', 51.52276, -.1162, 'John Street', 'It rings. That is all it does.'],
+  ['Second-Hand Socks', 51.52038, -.10554, 'Farringdon Road', 'Pairs not guaranteed.'],
+  ['Paper Hats Unlimited', 51.51571, -.10241, 'Old Bailey', 'For court appearances and Christmas.'],
+  ['Loose Change Partners', 51.51418, -.09355, 'Cheapside', 'They look behind the sofa so you need not.'],
+  ['Institute of Polite Robots', 51.51424, -.09401, 'Cheapside', 'After you. No, after you.'],
+  ['Fog Wholesale', 51.51423, -.09072, 'Old Jewry', 'By the yard or by the lungful.'],
+  ['Dent & Sons', 51.51492, -.08682, 'Throgmorton Street', 'They look at a bump and say ooh.'],
+  ['Knots & Cables', 51.52232, -.08527, 'Worship Street', 'Untangling since last Tuesday.'],
+  ['Pigeon Post Express', 51.52233, -.08343, 'Clifton Street', 'Next day delivery, wind permitting.'],
+  ['The Piggy Bank', 51.52104, -.08118, 'Appold Street', 'Please do not shake it.'],
+  ['Umbrella Research', 51.51987, -.07838, 'Bishopsgate', 'Forty scientists and one drip.'],
+  ['Imaginary Towns', 51.51967, -.07692, 'Bishops Square', 'They build cities that are not there.'],
+  ['Whim', 51.52003, -.07043, 'Hanbury Street', 'Say what you want. They will think about it.'],
+  ['Lukewarm Suppers', 51.51011, -.09124, 'Cousin Lane', 'Dinner by bike. You know the feeling.'],
+  ['Wobble Insurance', 51.50468, -.08855, 'St Thomas Street', 'For cyclists, jellies and tables.'],
+  ['Unicycle Hire', 51.49973, -.09943, 'Southwark Bridge Road', 'Half the bike. A friendly rival.'],
+  ['Bureau of Good Questions', 51.4999, -.13348, 'Broadway', 'Answers are in another building.'],
+  ['Stern Aunt', 51.49406, -.15125, 'Elizabeth Street', 'She tells you off about money.'],
 ];
 const W = 2.6, H = .52, PX = 768, ROW = 150, FLAG = 214, FW = .92, FH = 3.3, FY = 3.75; // a slate by the door, and a tall flag over the pavement that can be read down the street
 export class Startups {

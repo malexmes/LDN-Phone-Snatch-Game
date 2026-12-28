@@ -2,7 +2,7 @@
 // Steps lead down from -z towards +z. The ground cannot be cut open, so the stairwell is one flat card just above the pavement whose
 // shader follows each line of sight down to the steps, tiled walls and lit passage below: true parallax for two triangles.
 export const meta = {
-  id: 'tube_entrance', name: 'Underground stairway', kind: 'street',
+  id: 'tube_entrance', name: 'Station stairway', kind: 'street',
   about: 'The first underground passenger railway in the world opened in London in 1863, with steam engines pulling the trains.',
 };
 const IRON = 0x15181a, STONE = 0xc6c0b1, BLUE = '#14358c';
@@ -60,7 +60,7 @@ function atlas(c, k) {
   const F = k.FONT, H = k.hash; c.textAlign = 'center'; c.textBaseline = 'middle';
   const text = (s, x, y, px, wide, w = 700) => { c.font = `${w} ${px}px ${F}`; const L = [...s], ws = L.map(q => c.measureText(q).width), sum = ws.reduce((a, b) => a + b, 0), gap = L.length > 1 ? (wide - sum) / (L.length - 1) : 0; let p = x - wide / 2; L.forEach((q, i) => { c.fillText(q, p + ws[i] / 2, y); p += ws[i] + gap; }); };
   // the lit sign
-  { const [x, y, w, h] = CELL.sign; c.save(); c.translate(x, y); c.fillStyle = BLUE; c.fillRect(0, 0, w, h); c.strokeStyle = '#f6f4ea'; c.lineWidth = 9; c.strokeRect(24, 24, w - 48, h - 48); c.fillStyle = '#fbf9f0'; text('UNDERGROUND', w / 2, h / 2 + 8, 168, w - 150, 600); c.restore(); }
+  { const [x, y, w, h] = CELL.sign; c.save(); c.translate(x, y); c.fillStyle = BLUE; c.fillRect(0, 0, w, h); c.strokeStyle = '#f6f4ea'; c.lineWidth = 9; c.strokeRect(24, 24, w - 48, h - 48); c.fillStyle = '#fbf9f0'; text('TRAINS BELOW', w / 2, h / 2 + 8, 168, w - 150, 600); c.restore(); }
   // an imaginary neighbourhood
   { const [x, y, w, h] = CELL.map; c.save(); c.translate(x, y); c.beginPath(); c.rect(0, 0, w, h); c.clip(); c.fillStyle = '#e9e1cd'; c.fillRect(0, 0, w, h);
     c.fillStyle = '#d9cdb4'; for (let i = 0; i < 17; i++) for (let j = 0; j < 14; j++) if (H(i, j + 40) > .25) c.fillRect(i * 50 + H(i, j) * 14, 90 + j * 48 + H(j, i) * 12, 26 + H(i + 3, j) * 16, 22 + H(i, j + 9) * 18);

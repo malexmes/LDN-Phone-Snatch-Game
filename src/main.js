@@ -236,7 +236,7 @@ function resting(dt) {
   return settled > 2;
 }
 function tick(now) {
-  const raw = Math.min(.1, (now - prev) / 1000 || .016), real = jar.pass(raw, Math.min(.05, raw)), dt = real * (snatch?.slow(real) ?? 1) /* London Phone Snatcher: a struggle runs in slow motion */; prev = now; if (frozen) return requestAnimationFrame(tick);
+  const raw = Math.min(.1, (now - prev) / 1000 || .016), real = jar.pass(raw, Math.min(.05, raw)), dt = real * (snatch?.slow(real) ?? 1) /* Vigilante Man: a struggle runs in slow motion */; prev = now; if (frozen) return requestAnimationFrame(tick);
   sim(dt);
   if (resting(dt)) { company(raw); updateSound(dt); }
   else render(raw, dt);

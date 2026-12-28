@@ -1,4 +1,4 @@
-// London Phone Snatcher: the struggle. On some grabs the owner holds on, and for a moment it is a tug of war: a quick-time event, won with the Pull button.
+// Vigilante Man: the struggle. On some grabs the owner holds on, and for a moment it is a tug of war: a quick-time event, won with the Pull button.
 // Lose it to somebody who can look after themselves and they pull the rider off the bike and square up: dodge or block what they throw, then shove them off. Take two and the rider is down, and it is the rider who is robbed.
 // All of it gets harder with every phone taken (LEVEL in rules.js): owners hold on more often and harder, more of them fight, they throw more, faster and in twos and threes, and a lost fight costs more.
 // It is slapstick. Nobody is hurt, the rider only ever dodges, blocks and shoves, and pensioners, children, parents and anybody with a pram or on a bench never fight.

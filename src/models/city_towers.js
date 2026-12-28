@@ -2,7 +2,7 @@
 // Everything glass is laid pane by pane by facade(): a flat outline in space is cut into storeys and bays, each pane a hair out of true so it catches its own bit of sky.
 export const meta = {
   id: 'city_towers', name: 'Towers of the City',
-  about: 'Seen from above, Tower 42’s three leaves echo the old NatWest logo; it was Britain’s tallest building from 1980 to 1990.',
+  about: 'Seen from above, Tower 42’s three leaves look like a clover; it was Britain’s tallest building from 1980 to 1990.',
   kind: 'landmark',
   at: [51.5145, -0.0830],
   replaces: [29776, 29777, 29778, 29779, 29780, 27875, 27876, 27877, 27878, 29528, 29529, 29530, 29531, 29532],

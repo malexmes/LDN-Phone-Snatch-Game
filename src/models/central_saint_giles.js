@@ -52,7 +52,7 @@ const SCREENS = [ // [colour, from, to, ring]
 const HUE = { r: 0xc9432a, o: 0xe07a26, y: 0xe0b02a, g: 0x9db83f, c: 0xc4c6bf };
 export const meta = {
   id: 'central_saint_giles', name: 'Central Saint Giles',
-  about: 'The coloured fronts hold about 134,000 pieces of glazed terracotta. Google has offices inside.',
+  about: 'The coloured fronts hold about 134,000 pieces of glazed terracotta.',
   kind: 'landmark', at: [51.5157, -0.1268],
   replaces: [27374, 27375, 27815, 27816, 27817, 27818, 27819, 27820, 27821, 28310, 28311, 32233, 32234, 32235, 32236, 32237, 32238, 32239, 32240, 32241, 32242, 32243, 32244, 32245, 32246, 32247, 32248, 32249, 32250, 32251, 32252, 32253, 32254, 32255, 32256, 32257, 32258, 32259, 32260, 32261, 32262, 32263, 32264],
 };

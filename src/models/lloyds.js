@@ -5,7 +5,7 @@ const TH = -.40178, F = 3.9, PI = Math.PI, CS = Math.cos(-TH), SN = Math.sin(-TH
 const W = (a, b) => [a * CS - b * SN, a * SN + b * CS];
 
 export const meta = {
-  id: 'lloyds', name: "Lloyd's building", kind: 'landmark',
+  id: 'lloyds', name: 'The Inside-Out Building', kind: 'landmark',
   about: 'Its pipes, lifts and stairs are all on the outside, and in 2011 it became the youngest building ever to be listed Grade I.',
   at: [51.5130, -0.0822],
   replaces: [27882, 27883, 27884, 27885, 27886, 27887, 27888, 28604, 28605, 16157],

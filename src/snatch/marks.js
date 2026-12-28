@@ -1,13 +1,15 @@
-// London Phone Snatcher: who can be snatched from, what they hold, and whether they are looking.
+// Vigilante Man: who is a phone thief, what they are holding, and whether they are looking.
 // The people are the crowd of src/people.js; nothing here moves them, it only reads them and, on a grab, empties a hand.
 import { hash } from '../data.js';
-import { HANDSETS, DOING, WHO } from './copy.js';
-import { REACH } from './rules.js';
+import { HANDSETS, DOING, CROOKS } from './copy.js';
+import { REACH, HONEST } from './rules.js';
 
 const TOTAL = HANDSETS.reduce((n, h) => n + h.common, 0), HELD = ['phone', 'phoneL'];
 
 /** Has this person a phone in the hand, and are they there to be reached at all? */
-export const holds = p => !p.down && !p.gone && !p.guest && !p.from && !p.due && p.has.some(h => HELD.includes(h));
+const phoned = p => !p.down && !p.gone && !p.guest && !p.from && !p.due && p.has.some(h => HELD.includes(h));
+/** Is it a stolen one? Some of the cast are always honest (HONEST in rules.js): their phones are their own. */
+export const holds = p => phoned(p) && !HONEST.test(p.id || '');
 
 /** The handset in this hand: the same person always has the same one. */
 export function handset(p) { let q = hash(p.n, 701) * TOTAL; for (const h of HANDSETS) if ((q -= h.common) < 0) return h; return HANDSETS[0]; }
@@ -22,16 +24,16 @@ export function state(p, people) {
 
 /** Words for the target card. */
 export const doing = (p, s) => { const L = DOING[s]; return L[Math.floor(hash(p.n, 9) * L.length)]; };
-export const who = p => WHO[p.id] || 'Londoner';
+export const who = p => CROOKS[Math.floor(hash(p.n, 31) * CROOKS.length)];
 
 /** Where a mark stands, seen from the saddle: f metres ahead, s metres to the right. */
 function seen(p, B, fwd) { const rx = p.x - B.x, rz = p.z - B.z; return { f: rx * fwd[0] + rz * fwd[1], s: rx * -fwd[1] + rz * fwd[0] }; }
 
-/** The mark an arm would reach now, or null. B: the bike's place, fwd: the way it points, v: its speed. */
-export function inReach(people, B, fwd, v) {
+/** The mark an arm would reach now, or null. B: the bike's place, fwd: the way it points, v: its speed. any: honest people too. */
+export function inReach(people, B, fwd, v, any) {
   const ahead = REACH.ahead + Math.abs(v) * REACH.lead; let best = null, bs = 1e9;
   for (const p of people.p) {
-    if (Math.abs(p.x - B.x) > 9 || Math.abs(p.z - B.z) > 9 || !holds(p)) continue;
+    if (Math.abs(p.x - B.x) > 9 || Math.abs(p.z - B.z) > 9 || !(any ? phoned(p) : holds(p))) continue;
     const { f, s } = seen(p, B, fwd); if (f < -REACH.back || f > ahead || Math.abs(s) > REACH.side) continue;
     const score = Math.abs(s) + Math.max(0, f) * .3; if (score < bs) { bs = score; best = { p, f, s }; } // the nearest to the hand
   }

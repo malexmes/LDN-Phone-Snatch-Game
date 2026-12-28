@@ -1,3 +1,5 @@
+// A patrol car for the made-up London force: our own bodywork, chequers and lights.
+import { car } from './_car.js';
 import { plate as regPlate } from './_car.js';
 // Metropolitan-style area car: an estate (openly licensed body, see credits) in Battenburg livery, with crew, light bar and strobes.
 // The livery is projected on the bodywork by the paint shader, so it follows every curve and skips glass, trim and handles.
@@ -105,42 +107,10 @@ function far(k) {
   };
 }
 
+/** Close up: the saloon body from tools/cars, in our own livery, with a light bar. */
 export async function build(k, detail) {
   if (detail) return far(k);
-  const { box, rbox, cyl, THREE: T } = k, scan = await k.scan('police_car'), part = r => scan.find(p => r.test(p.tag)), body = part(/^Body/), glass = part(/^Glass/), lamps = part(/^Optics/), wheel = part(/^Wheel/);
-  // wheels: split the maker's four into two axles that turn
-  const axle = (sg, z0) => { const g = wheel.geo.clone(), P = g.attributes.position, ix = g.index, o = []; for (let i = 0; i < ix.count; i += 3) if (P.getZ(ix.getX(i)) * sg > 0) o.push(ix.getX(i), ix.getX(i + 1), ix.getX(i + 2)); g.setIndex(o); const f = g.toNonIndexed(); f.translate(0, -.321, -z0); return f; };
-  const wm = mats.wheel ??= (() => { const m = wheel.mat.clone(); m.alphaTest = 0; m.color.set(0xffffff); m.roughness = .55; m.metalness = .25; m.name = 'police wheels'; return m; })();
-  const blk = 0x111315, matte = [], paint = [], metal = [], cloth = [], crew = { flesh: [], cloth, matte };
-  // roof bar: black tray, blue-tinted dome in segments, feet
-  const y = 1.505, bz = .04;
-  matte.push(box(1.18, .03, .33, 0x15171a, 0, y - .044, bz)); for (const s of [-1, 1]) matte.push(box(.07, .07, .2, 0x15171a, s * .5, y - .09, bz));
-  paint.push(rbox(1.15, .062, .295, .022, 0x0c2c8e, 0, y, bz), box(1.1, .012, .24, 0x173ca8, 0, y + .034, bz)); for (const x of [-.44, -.32, -.2, 0, .2, .32, .44]) matte.push(box(.006, .064, .3, 0x0a1022, x, y, bz));
-  // aerials, washer jets
-  matte.push(cyl(.02, .03, .03, blk, 10, 0, 1.44, 1.5), k.rod([0, 1.44, 1.5], [0, 1.86, 1.72], .005, blk, .003, 5), cyl(.045, .05, .035, blk, 12, .32, 1.43, .6));
-  // strobe housings in the grille and behind the rear glass
-  for (const s of [-1, 1]) matte.push(box(.15, .05, .03, 0x0b1230, s * .17, .60, -2.232), box(.15, .05, .03, 0x0b1230, s * .3, 1.0, 2.182));
-  // cabin
-  const seat = 0x1c1e22; matte.push(box(1.42, .1, .5, 0x17191c, 0, .9, -.72), box(1.4, .06, 2.6, 0x15171a, 0, .58, .75), box(1.3, .5, .14, seat, 0, .92, 1.12));
-  for (const s of [-1, 1]) { const x = s * .36; matte.push(box(.44, .62, .12, seat, x, .88, .26, -.16), box(.24, .15, .08, seat, x, 1.24, .32, -.1));
-    const yel = 0xc9d71a, skin = s > 0 ? 0xc98f68 : 0x8d5a3b; // an officer each side: hi-vis body, dark shirt, flat cap with a chequered band
-    const cop = k.crew(k, { head: [x, 1.18, .09], low: .62, wheel: s > 0 ? [x, 1.0, -.42, .15] : null, coat: yel, shirt: 0x1a1e26, skin, hair: 0x1d1713, hat: 'cap', hatHex: 0x10141c }); for (const n in cop) crew[n].push(...cop[n]); cloth.push(box(.39, .035, .275, 0xd8dbdc, x, .86, .145));
-    matte.push(k.lathe([[.101, 0], [.102, .03]], 0xdfe3e6, 16).scale(.95, 1, 1.17).translate(x, 1.222, .09)); }
-  matte.push(box(.5, .1, .05, blk, 0, .40, -2.287), box(.5, .1, .04, blk, 0, .78, 2.264));
-  // the scanned estate was left-hand drive: carry its steering wheel and column over to the British side
-  const rhd = () => { const g = body.geo.clone(), P = g.attributes.position, N = g.attributes.normal, ix = g.index, moved = new Set(), inside = i => { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); return x > -.6 && x < -.1 && y > .83 && y < 1.09 && z > -.84 && z < -.42; };
-    for (let i = 0; i < ix.count; i += 3) { const v = [0, 1, 2].map(j => ix.getX(i + j)); if (!v.every(inside)) continue; v.forEach(a => moved.add(a)); ix.setX(i + 1, v[2]); ix.setX(i + 2, v[1]); }
-    for (const a of moved) { P.setX(a, -P.getX(a)); N.setX(a, -N.getX(a)); } return g; };
-  const redLens = () => { // the red part of the tail lamps again, a hair proud, to light under braking
-    const P = lamps.geo.attributes.position, N = lamps.geo.attributes.normal, ix = lamps.geo.index, o = [], n = []; for (let i = 0; i < ix.count; i += 3) { const v = [0, 1, 2].map(j => ix.getX(i + j)); if (v.some(a => P.getZ(a) < 1.9) || v.reduce((t, a) => t + P.getY(a), 0) > .715 * 3) continue; for (const a of v) { o.push(P.getX(a) + N.getX(a) * .005, P.getY(a) - .9, P.getZ(a) + N.getZ(a) * .005 - 2); n.push(N.getX(a), N.getY(a), N.getZ(a)); } }
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(o, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); return k.paint(g, 0xb80402); };
-  const pl = [uvRow(k.card(.52, .111, 0, .40, -2.313, 0, Math.PI), 0), uvRow(k.card(.52, .111, 0, .78, 2.285), 1)];
-  return {
-    parts: { matte, paint, cloth, flesh: crew.flesh }, extra: [{ geo: rhd(), mat: paintMat(k, body.mat.map) }, { geo: glass.geo, mat: glassMat(k) }, { geo: lamps.geo, mat: lampMat(k, lamps.mat) }, plates(k, k.merge(pl))],
-    joints: {
-      front: { at: [0, .321, -1.408], extra: [{ geo: axle(-1, -1.408), mat: wm }] }, rear: { at: [0, .321, 1.368], extra: [{ geo: axle(1, 1.368), mat: wm }] },
-      blueL: flash(k, -1, 0), blueR: flash(k, 1, 0),
-      brake: { at: [0, .9, 2.0], parts: { signal: [box(.36, .018, .012, 0xb80402, 0, .425, -.142), redLens()] } },
-    }, animate,
-  };
+  const c = await car(k, 'car_saloon', 0, { who: 2 }), body = c.parts.car, { box } = k; delete c.parts.car; c.extra.push({ geo: k.shade(body, (x, y, z, q) => q.set(q.r > .12 ? 0xffffff : 0x111315)), mat: paintMat(k, null) });
+  c.parts.matte = [c.parts.matte].flat().filter(Boolean); for (const g of c.parts.matte) g.deleteAttribute('uv'); const bar = [box(1.18, .03, .33, 0x15171a, 0, 1.461, .04), box(.07, .09, .2, 0x15171a, -.5, 1.415, .04), box(.07, .09, .2, 0x15171a, .5, 1.415, .04)], blue = [box(1.12, .06, .29, 0x0c2c8e, 0, 1.505, .04)]; c.parts.paint = [c.parts.paint, blue].flat().filter(Boolean); c.parts.matte.push(...bar); const go = c.animate;
+  c.joints.blueL = flash(k, -1, 0); c.joints.blueR = flash(k, 1, 0); return { ...c, animate(J, t, s) { go(J, t, s); animate({ ...J, front: null, brake: J.brake || J.blueL }, t, s); } };
 }

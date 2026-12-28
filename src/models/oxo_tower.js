@@ -1,8 +1,8 @@
-// The brick wharf on Barge House Street and its art deco tower: circle, cross, circle on all four sides, red after dark.
+// The brick wharf on Barge House Street and its art deco tower: circle, diamond, circle on all four sides, red after dark.
 // Walls are built in "wall frames": x runs to the viewer's right along the wall, y up, z out towards the viewer.
 export const meta = {
-  id: 'oxo_tower', name: 'OXO Tower',
-  about: 'Refused permission for lit adverts, the owners gave the tower windows that just happen to be a circle, a cross and a circle.',
+  id: 'oxo_tower', name: 'Tower Wharf',
+  about: 'An old power station turned cold store. The coloured windows at the top of its tower glow red after dark.',
   kind: 'landmark', at: [51.5083, -0.1085], replaces: [27879, 27880, 27881, 27976, 34688, 34689],
   demo: {},
   solid: [[49.5, -20.45], [44.5, -20.4], [39.0, -20.35], [33.5, -20.3], [27.84, -20.23], [22.77, -19.67], [17.5, -19.08], [8.96, -18.14], [3.27, -17.51], [-2.42, -16.87], [-8.1, -16.24], [-13.79, -15.61], [-19.48, -14.98], [-24.66, -14.41]].map(([x, z]) => [[x - .45, z - .45], [x + .45, z - .45], [x + .45, z + .45], [x - .45, z + .45]]), // the arcade is open to ride through, its columns are not
@@ -145,7 +145,7 @@ export function build(k, detail) {
 
   // ================= the tower
   const circle = (r, y, n = far ? 20 : 40, x = 0) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2; return [x + Math.cos(a) * r, y + Math.sin(a) * r]; });
-  const cross = (w, R, y) => [[w, w], [w, R], [-w, R], [-w, w], [-R, w], [-R, -w], [-w, -w], [-w, -R], [w, -R], [w, -w], [R, -w], [R, w]].map(([a, b]) => [(a - b) * Math.SQRT1_2, y + (a + b) * Math.SQRT1_2]);
+  const cross = (w, R, y) => [[R, 0], [0, R], [-R, 0], [0, -R]].map(([a, b]) => [a, y + b]); // a diamond
   at(13.15, 0, -8, .128, () => {
     const Y0 = 31.5, LO = 37.9, HI = 51.2, R = 1.72, r = .93, ys = [40.25, 44.55, 48.85], cw = .4, cr = 2.0;
     add('brick', [box(6.5, LO - Y0, 6.5, BRICK2, 0, (LO + Y0) / 2, 0)]); add('plain', box(5.9, HI - LO, 5.9, 0x6b645a, 0, (LO + HI) / 2, 0));

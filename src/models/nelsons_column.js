@@ -1,3 +1,4 @@
+import { lion, carved, figure } from './_own.js';
 // Nelson's Column. Everything stands in one turned joint ("base"), so inside it the square's own axes are x and z, and Nelson faces +z (down Whitehall).
 export const meta = {
   id: 'nelsons_column', name: "Nelson's Column",
@@ -175,13 +176,12 @@ export async function build(k, detail) {
 
   // ---- lions on their plinths, looking out from the four corners
   const joints = { base: { at: [2.1, 0, -1.8], rot: [0, .269, 0], extra: [] } }, LY = 2.95;
-  const lion = await k.scan(far ? 'nelson_lion_far' : 'nelson_lion', { rough: .5, metal: .4, color: (x, y, z, c) => { const l = Math.min(1, (c.r + c.g + c.b) / 3 * 1.5), e = Math.max(0, 1 - y * 1.2) * .25; c.setRGB(.05 + l * .2, .044 + l * .182, .036 + l * .15).multiplyScalar(1 - e); } });
-  for (const p of lion) { p.mat.onBeforeCompile = s => { s.uniforms.uNight = k.U.uNight; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3(1., .82, .6) * uNight * .22 * clamp(.3 + dot(normal, normalize(vec3(-.5, .7, .5))) * .8, 0., 1.);'); }; p.mat.customProgramCacheKey = () => 'nelson-lion'; }
+  const cat = figure(k, lion(), far ? .27 : .1, far ? .27 : .1, carved(k, 0x4a4030));
   for (let i = 0; i < 4; i++) {
     const f = Math.PI / 4 + i * Math.PI / 2, bar = (pr, w, z1, hex) => put(skin([...pr, [-w, pr[pr.length - 1][1]]].map(([o, y]) => { const e = Math.max(w + o, 0), z = o === -w ? z1 : z1 + o, b = 7; return [[-e, y, z], [e, y, z], [e, y, b], [-e, y, b]]; }), hex, { closeU: true, smooth: false }), { rot: [0, f, 0] });
     G.push(bar([[.2, 0], [.2, .3], [.16, .34], [.1, .34], [.1, .42], [.02, .5], [0, .52], [0, 2.42], [.04, 2.48], [.07, 2.56], [.15, 2.62], [.16, 2.66], [.16, 2.82], [.13, 2.86], [.02, 2.9]], 1.4, 16.3, GRANITE));
     G.push(put(k.rbox(2.36, .12, 6.25, .02, tone(BRONZE, .55), 0, 2.94, 13.08), { rot: [0, f, 0] }));
-    joints['lion' + i] = { at: [Math.sin(f) * 13.08, LY - .03, Math.cos(f) * 13.08], rot: [0, f, 0], parent: 'base', extra: lion };
+    joints['lion' + i] = { at: [Math.sin(f) * 13.08, LY - .03, Math.cos(f) * 13.08], rot: [0, f, 0], parent: 'base', parts: { metal: [cat.clone()] } };
   }
   const flatG = G.flat(4).map(g => g.index ? g.toNonIndexed() : g), dirt = g => shade(g, (x, y, z, c) => { if (y < 1.2) c.multiplyScalar(.8 + y / 1.2 * .2); });
   joints.base.extra.push({ geo: dirt(k.merge(flatG)), mat: graniteMat(k) }, { geo: k.merge(R), mat: rm.mat });

@@ -1,4 +1,4 @@
-// London Phone Snatcher: every number that shapes a run, in one place. Change these first when tuning.
+// Vigilante Man: every number that shapes a run, in one place. Change these first when tuning.
 
 /** Seconds in a run. */
 export const RUN_SECONDS = 300;
@@ -23,6 +23,9 @@ export const hardness = taken => Math.min(1, Math.max(0, taken) / LEVEL.phones);
 export const level = taken => LEVEL.at.filter(n => taken >= n).length;
 /** What a pair [at level 1, at level 5] comes to, k of the way along. */
 export const at = (pair, k) => pair[0] + (pair[1] - pair[0]) * k;
+
+/** Whose phones are always their own, by their name in the cast (src/people/cast.js): the young, the old, parents, and anybody a careless joke could hurt. They are never marked, never robbed and never fight. */
+export const HONEST = /^(old_|teen|mum|dad|hijab_|hoodie_|student_|builder|sweeper|chore_|biker_)/;
 
 /** Reaching for a phone. Metres are measured from the saddle. */
 export const REACH = {
@@ -65,7 +68,7 @@ export const STRUGGLE = {
 
 /** The fight, when a struggle is lost to somebody who will have one. Pairs are [level 1, level 5]: the more phones taken, the more they throw, the faster, and the more it costs. */
 export const FIGHT = {
-  never: /^(old_|teen|mum|dad)/, // who never fights, by their name in the cast (src/people/cast.js). Nor does anybody with a pram or on a bench.
+  never: HONEST, // who never fights, by their name in the cast (src/people/cast.js). Nor does anybody with a pram or on a bench.
   swings: [2, 5], // the most they throw before they have had enough
   window: [1.35, .7], // seconds to dodge or block the first one
   quicker: .93, // each one after it leaves this share of the time before. The last of five at the top leaves half a second: no less, or nobody could answer it.

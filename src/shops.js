@@ -1,14 +1,14 @@
-// Local shops with their real names over the door, lettered plainly on the shop's own name board: the town leaves that board bare for them (src/facade/named.js).
+// Local shops, all made up, with their names over the door, lettered plainly on the shop's own name board: the town leaves that board bare for them (src/facade/named.js).
 // A house with no shop window at that spot gets a slate by the door instead, as src/startups.js does for offices, and by the same search for the wall.
-// No logos and none of a shop's own colours or lettering: these are signposts, not adverts. Positions are the shops' points on OpenStreetMap.
+// No logos and none of a shop's own colours or lettering: these are signposts, not adverts. Positions are points on OpenStreetMap; the names are inventions.
 import * as THREE from 'three';
 import { lettering } from './lean.js';
 import { project, U } from './data.js';
 import { Startups } from './startups.js';
 import { NAMED } from './facade/named.js';
 export const SHOPS = [ // name, lat, lon, street, piece of the map ('' for the centre)
-  ['Panzer’s', 51.533457, -.172283, 'Circus Road', 'north'],
-  ['Natural Natural', 51.545915, -.179223, 'Goldhurst Terrace', 'north'],
+  ['The Perfectly Good Pickle', 51.533457, -.172283, 'Circus Road', 'north'],
+  ['The Slightly Loud Vegetable', 51.545915, -.179223, 'Goldhurst Terrace', 'north'],
 ];
 const SPOTS = SHOPS.map(([, lat, lon]) => { const [x, z] = project(lat, lon), o = { x, z, sells: 'shelves', unit: null }; NAMED.push(o); return o; }); // told to the town before it is built
 const PX = 2048, ROW = 128, D = .15, SLATE = 0x20262b, css = c => '#' + c.toString(16).padStart(6, '0'); // the picture of the names: one row each; and how far a board stands off the wall

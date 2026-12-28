@@ -1,4 +1,4 @@
-// London Phone Snatcher: who you ride as. The city's own rider is one sculpted woman, and everything she does is worked out on her skeleton: pedalling, reaching, falling, running after the bike, getting back on.
+// Vigilante Man: who you ride as. The city's own rider is one sculpted woman, and everything she does is worked out on her skeleton: pedalling, reaching, falling, running after the bike, getting back on.
 // Somebody from the crowd can take her place. She goes unseen and, once a picture, the other body is bent to follow her bones: the same hips on the saddle, the same hands on the grips, the same feet on the pedals.
 // So nothing else in the game needs to know who is riding. The choices are RIDERS in copy.js; any body in src/people/cast.js will do.
 import * as THREE from 'three';

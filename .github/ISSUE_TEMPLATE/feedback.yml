@@ -5,7 +5,7 @@ labels: ["feedback"]
 body:
   - type: markdown
     attributes:
-      value: Thank you for playing London Phone Snatcher. A few lines are plenty.
+      value: Thank you for playing Vigilante Man. A few lines are plenty.
   - type: textarea
     id: liked
     attributes:

@@ -1,4 +1,4 @@
-/* London Phone Snatcher: the display of a run. Laid out for a phone held upright first; wider and shorter screens are adjusted at the end. */
+/* Vigilante Man: the display of a run. Laid out for a phone held upright first; wider and shorter screens are adjusted at the end. */
 .sn { position: absolute; inset: 0; pointer-events: none; --go: #b9ff3b; --risk: #ffb020; --bad: #ff4b3e; --night: #0d0f12; --glass: #0d0f12d9; --pt: env(safe-area-inset-top, 0px); --pb: env(safe-area-inset-bottom, 0px); --pl: env(safe-area-inset-left, 0px); --pr: env(safe-area-inset-right, 0px); --lit: 0 1px 6px #000c, 0 0 2px #000b; -webkit-tap-highlight-color: transparent }
 .sn > * { transition: opacity .25s, visibility .25s }
 .sn button { touch-action: manipulation }

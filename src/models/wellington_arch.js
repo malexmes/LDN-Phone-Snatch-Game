@@ -1,4 +1,5 @@
-// Wellington Arch. The stonework is modelled afresh to measurements taken off a scan of the real thing; the bronze quadriga is that scan.
+// Wellington Arch: our own work, stone and bronze, built from its measurements.
+import { horse, person, carved, figure } from './_own.js';
 // Worked in the arch's own frame: x runs along the long front (towards the south), +z is the west front (the way the horses charge), then turned onto the map at the end.
 const TURN = -91.4 * Math.PI / 180, CX = .8, CZ = -.65;
 const A = 11.25, B = 5.75, C = 8.42, D = 9.15;                     // half sizes: body long x deep, portico long x deep
@@ -188,11 +189,10 @@ export async function build(k, detail) {
 
   // ---- turn everything onto the map, then the bronze
   const Mx = at(CX, 0, CZ, TURN), parts = {}, mats = k.materials(), extra = []; for (const [s, l] of Object.entries(G)) if (l.length) { for (const g of l) g.applyMatrix4(Mx); if (s === 'stone' || s === 'plain') extra.push({ geo: merge(l), mat: lit(k, mats[s], s, true) }); else parts[s] = l; }
-  const bronze = await k.scan(hi ? 'wellington_arch' : 'wellington_arch_far', { rough: .46, metal: .45, color: (x, y, z, c) => { if (!hi) { const l = (c.r + c.g + c.b) / 3; c.setRGB(.06 + l * .3, .058 + l * .28, .05 + l * .24); } else c.setRGB(1.15, 1.2, 1.05); } });
-  for (const b of bronze) { // the ragged edge of the scan's roof goes: the plinth above replaces it
-    const g = b.geo.index ? b.geo.toNonIndexed() : b.geo.clone(), P = g.attributes.position, keep = []; for (let i = 0; i < P.count; i += 3) { const y = [P.getY(i), P.getY(i + 1), P.getY(i + 2)]; if (Math.max(...y) > 24.2 && Math.min(...y) > 23.5) keep.push(i, i + 1, i + 2); }
-    g.setIndex(keep); extra.push({ geo: g, mat: lit(k, b.mat, 'bronze' + detail, false) });
-  }
-  if (hi) { const w = [torus(.36, .05, 0x3b352c)]; for (let i = 0; i < 18; i++) { const a = i / 18 * PI * 2; w.push(put(k.paint(new THREE.SphereGeometry(.07, 5, 3), 0x4a4336), { at: [Math.cos(a) * .37, Math.sin(a) * .37, 0], rot: [0, 0, a + 1], scale: [1.8, .7, .9] })); } parts.metal = put(w, { at: [-1.05, 34.3, -1.7], rot: [.3, 1.1, 0] }); }
+  { const tone = carved(k, 0x4b4d40), P = (g, x, y, z, ry = 0, s = 1) => put(g, { at: [x, y, z], rot: [0, ry, 0], scale: s }), Y = 24.15, q = [], c = hi ? .075 : .16, f = hi ? .05 : .13; // four horses, a chariot and a winged figure, looking east
+    for (let i = 0; i < 4; i++) q.push(P(figure(k, horse(i % 2 ? [0] : [1]), c, f, tone), (i - 1.5) * 1.75, Y, 2.1 + (i % 3 ? .5 : 0), (i - 1.5) * .12, 1.75));
+    q.push(P(figure(k, person({ robe: 1, cloak: 1, L: [[-.42, 1.5, .05], [-.62, 1.8, .1]], R: [[.4, 1.62, .05], [.55, 2.02, .12]] }), c, f, tone), 0, Y + 2.9, -1.7, 0, 2.7), P(figure(k, person({ L: [[-.3, 1.12, .2], [-.12, 1.1, .45]], R: [[.3, 1.12, .2], [.12, 1.1, .45]] }), c, f, tone), 0, Y + 1.0, -.7, 0, 1.2));
+    for (const s of [-1, 1]) for (let i = 0; i < (hi ? 7 : 4); i++) q.push(put(k.plate([[0, -.2], [2.6 - i * .25, .1], [3.0 - i * .3, .5], [0, .3]].map(([x, y]) => [x * s, y]), .07, 0x44463a), { at: [s * .3, Y + 6.6 - i * .22, -2.0], rot: [0, s * .35, s * (1.05 - i * (hi ? .16 : .3))] })); for (const s of [-1, 1]) q.push(put(k.torus(.85, .09, 0x44463a), { at: [s * 1.15, Y + .95, -1.3], rot: [0, Math.PI / 2, 0] }), ...Array.from({ length: hi ? 6 : 3 }, (_, i) => put(k.box(.07, 1.7, .07, 0x44463a), { at: [s * 1.15, Y + .95, -1.3], rot: [i * Math.PI / (hi ? 6 : 3), 0, 0] }))); q.push(k.box(1.9, .2, 2.2, 0x44463a, 0, Y + .95, -1.3), k.box(1.9, 1.2, .14, 0x4b4d40, 0, Y + 1.6, -.2), k.box(1.0, 1.7, 1.0, 0x44463a, 0, Y + 1.9, -1.8));
+    (parts.metal ??= []).push(...put(q, { rot: [0, Math.PI, 0] }).map(g => g.applyMatrix4(Mx))); }
   return { parts, extra };
 }

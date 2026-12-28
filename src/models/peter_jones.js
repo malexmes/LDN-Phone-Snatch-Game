@@ -2,7 +2,7 @@
 // The front is laid out along a path on the plan. Walls are drawn in "wall frames": x to the viewer's right along the wall, y up, z out towards the viewer.
 import { classical, night } from './_walls.js';
 export const meta = {
-  id: 'peter_jones', name: 'Peter Jones',
+  id: 'peter_jones', name: 'The Glass Store, Sloane Square',
   about: 'Built in the 1930s with one of the first glass curtain walls in Britain. The front bends to follow King\'s Road.',
   kind: 'landmark', at: [51.4923, -0.1587], replaces: [223, 29009, 29010, 29012],
 };
@@ -144,7 +144,7 @@ export function build(k, detail) {
   const extra = [], name = (c, i, y, h) => { const w = h * 6.2, n = Math.round(w / 1.25 / 2), a = off(c, i - n, -.21), b = off(c, i + n, -.21); wall(a, b, L => { blk('paint', L / 2 - w * .54, L / 2 + w * .54, Y0 - .02, Y0 + 1, -.3, 0, WHITE); face('name', L / 2 - w / 2, L / 2 + w / 2, y, y + h, .01, 0xffffff); }); };
   if (near) { name(front, Math.round(fN * .33), Y0 + .02, .92); name(front, fN - 8, Y0 + .02, .92); }
   else { const c = front, w = 5.7; wall(off(c, 7, -.18), off(c, 9, -.18), L => face('name', L / 2 - w / 2, L / 2 + w / 2, Y0 + .02, Y0 + .94, 0, 0xffffff)); }
-  extra.push(k.decal(geo('name'), 1024, 165, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = '#2b2622'; c.font = `500 ${h * .86}px ${k.FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('Peter Jones', w / 2, h * .53, w * .96); }, { clear: 1, key: 'pj-name' }));
+  extra.push(k.decal(geo('name'), 1024, 165, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = '#2b2622'; c.font = `500 ${h * .86}px ${k.FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('The Glass Store', w / 2, h * .53, w * .96); }, { clear: 1, key: 'pj-name' }));
   extra.push({ geo: geo('panes'), mat: night(k, 'glass', 'pjpanes', 'totalEmissiveRadiance += vec3(1., .76, .46) * uNight * vUv2.x * (.3 + .55 * vUv2.y);') }, { geo: geo('things'), mat: night(k, 'matte', 'pjthings', 'totalEmissiveRadiance += diffuseColor.rgb * uNight * vec3(.95, .76, .52);') });
   return { parts: parts('paint', 'metal', 'window', 'stone', 'brick', 'roof', 'plain', 'glow', 'matte', 'gold', 'clear'), extra };
 }

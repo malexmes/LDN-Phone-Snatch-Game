@@ -7,7 +7,7 @@ const map = (w, u) => [HX + w * Math.cos(TH) + u * Math.sin(TH), HZ - w * Math.s
 const rect = (w0, w1, u0, u1) => [[w0, u0], [w1, u0], [w1, u1], [w0, u1]].map(p => map(...p));
 const RAMP = [14.3, 17], FEET = [[36.5, -12.7], [36.5, 12.7]], ANCHOR = [[52, -6.2], [52, 6.2]];
 export const meta = {
-  id: 'london_eye', name: 'London Eye',
+  id: 'london_eye', name: 'The Great Wheel',
   about: 'It has 32 capsules, but they are numbered up to 33: there is no number 13.',
   kind: 'landmark',
   at: [51.5033, -0.1196],

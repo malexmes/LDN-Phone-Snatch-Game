@@ -1,4 +1,4 @@
-// London Phone Snatcher: the game played on top of the city. A run lasts five minutes: ride past people who hold a phone, take it, and get the bag to a fence before the police get to you.
+// Vigilante Man: the game played on top of the city. A run lasts five minutes: ride past people who hold a phone, take it, and get the bag to a fence before the police get to you.
 // This file is the referee. The numbers are in rules.js, the words in copy.js, the display in hud.js. main.js calls drive(), update(), frame() and backdrop() once a step; nothing else in the city knows this game exists.
 import { clamp, damp, project, angleTo } from '../data.js';
 import { region } from '../region.js';
@@ -12,6 +12,7 @@ import { Hud, money } from './hud.js';
 import { Music } from './music.js';
 import { Sfx } from './sfx.js';
 import { Double } from './double.js';
+import { Cape } from './cape.js';
 import { Struggle } from './struggle.js';
 import './snatch.css';
 
@@ -19,13 +20,13 @@ const KEY = 'london-phone-snatcher', TIMES = ['morning', 'noon', 'golden', 'nigh
 const pickFrom = (L, r) => L[Math.floor(r * L.length) % L.length];
 /** The patches that can be played: one that lies in a piece of map (src/pieces.js) is offered only once that piece is part of the build. */
 const HERE = PATCHES.filter(p => !p.piece || PIECES.some(q => q.id === p.piece));
-const KEYS = '<ul class="keys">' + [['Space', 'Snatch, and Pull or Shove in a struggle'], ['E', 'Snatch'], ['W', 'Pedal'], ['A D', 'Steer. Dodge left and right, in a fight'], ['S', 'Brake, then roll back. Block, in a fight'], ['Shift', 'Boost, while the battery lasts'], ['X', 'Hop'], ['C', 'Skid'], ['B', 'Bell'], ['Q', 'Look behind'], ['V', 'Change view'], ['R', 'Back to the street'], ['T', 'Next time of day'], ['H', 'Hide the display'], ['Esc', 'Pause']].map(([k, t]) => `<li>${k.split(' ').map(x => `<kbd>${x}</kbd>`).join('')}${t}</li>`).join('') + '</ul><p style="margin-top:18px">Arrow keys work too. On a touchscreen the bike pedals by itself: slide a thumb anywhere to steer, and use the buttons on the right.</p>';
+const KEYS = '<ul class="keys">' + [['Space', 'Rescue, and Pull or Shove in a struggle'], ['E', 'Rescue'], ['W', 'Pedal'], ['A D', 'Steer. Dodge left and right, in a fight'], ['S', 'Brake, then roll back. Block, in a fight'], ['Shift', 'Boost, while the battery lasts'], ['X', 'Hop'], ['C', 'Skid'], ['B', 'Bell'], ['Q', 'Look behind'], ['V', 'Change view'], ['R', 'Back to the street'], ['T', 'Next time of day'], ['H', 'Hide the display'], ['Esc', 'Pause']].map(([k, t]) => `<li>${k.split(' ').map(x => `<kbd>${x}</kbd>`).join('')}${t}</li>`).join('') + '</ul><p style="margin-top:18px">Arrow keys work too. On a touchscreen the bike pedals by itself: slide a thumb anywhere to steer, and use the buttons on the right.</p>';
 
 export class Snatch {
   /** g: what main.js hands over: { A, ui, bike, streets, traffic, sound, scene, camera, spill, jar, K, root, few, still(on), mode(), flying() } */
   constructor(g) {
     this.g = g; this.state = 'off'; let s = {}; try { s = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {} this.saved = Object.assign({ best: {}, runs: 0, total: 0, phones: 0, music: 'on', patch: HERE[0].id, rider: RIDERS[0].id }, s);
-    this.heat = new Heat(g.traffic, g.few); this.drops = new Drops(g.scene, g.streets); this.music = new Music(g.sound); this.sfx = new Sfx(g.sound); this.audio(); this.double = new Double(g.bike, g.prepare); this.double.set(this.rider);
+    this.heat = new Heat(g.traffic, g.few); this.drops = new Drops(g.scene, g.streets); this.music = new Music(g.sound); this.sfx = new Sfx(g.sound); this.audio(); this.double = new Double(g.bike, g.prepare); this.double.set(this.rider); this.cape = new Cape(this.double, g.bike);
     this.hud = new Hud(g.root, {
       wake: () => g.sound.start(), start: id => this.start(id), again: () => this.start(this.patch.id), menu: () => this.title(), free: () => this.free(), pause: () => g.A.pause(), grab: () => g.A.key('snatch'), hop: () => g.A.key('hop'), view: () => g.A.key('view'), hold: (k, v) => g.A.hold(k, v), fight: k => { if (this.state === 'run' && g.mode() === 'ride') this.struggle.press(k); },
       music: () => { this.saved.music = MUSIC[(MUSIC.indexOf(this.saved.music) + 1) % 3]; this.save(); this.audio(); return this.saved.music; },
@@ -53,7 +54,7 @@ export class Snatch {
   /** A fight lost: the n best phones go, and a share of the cash when there were none to take (or as well, if `too`). Returns the words for it. */
   rob(n, share, too) {
     const L = [...this.bag].sort((a, b) => b.value - a.value).slice(0, n); for (const b of L) { this.bag.splice(this.bag.indexOf(b), 1); this.lost += b.value; } const cut = !L.length || too ? Math.floor(this.cash * share / 5) * 5 : 0; this.cash -= cut; this.lost += cut; this.fights++;
-    const what = [L.length > 1 ? (this.bag.length ? `${L.length} phones` : `the bag, ${L.length} phones`) : L.length ? `the ${L[0].name}` : '', cut ? money(cut) : ''].filter(Boolean); return what.length ? `They took ${what.join(' and ')}.` : SAY.nothing;
+    const what = [L.length > 1 ? (this.bag.length ? `${L.length} phones` : `the bag, ${L.length} phones`) : L.length ? `the ${L[0].name}` : '', cut ? money(cut) : ''].filter(Boolean); return what.length ? `They got back ${what.join(' and ')}.` : SAY.nothing;
   }
   /** main.js asks, each step, how fast the world should run: a struggle is in slow motion. real: seconds on the wall. */
   slow(real) { this.real = real; return this.state === 'run' ? this.struggle.pace : 1; }
@@ -61,7 +62,7 @@ export class Snatch {
   /** Who rides: one of RIDERS in copy.js. */
   get rider() { return RIDERS.find(r => r.id === this.saved.rider) || RIDERS[0]; }
   /** Once a picture, whatever the game is doing: whoever stands in for the city's rider is bent to her pose (double.js). */
-  dress() { this.double.update(); }
+  dress() { this.double.update(); this.cape.update(this.on); }
   rnd() { this.seed = (this.seed * 16807) % 2147483647; return this.seed / 2147483647; }
   /** A run is being set up, played or counted down: the city's own games keep out of the way. */
   get busy() { return this.state === 'brief' || this.state === 'count' || this.state === 'run'; }
@@ -76,7 +77,7 @@ export class Snatch {
   wrap() {
     const ui = this.g.ui, toast = ui.toast.bind(ui), hint = ui.hint.bind(ui), open = ui.open.bind(ui); ui.toast = (...a) => { if (!this.on) toast(...a); }; ui.hint = (h, ms) => hint(this.on ? '' : h, ms);
     ui.open = tab => { open(tab); const p = ui.panel, sec = p.querySelector('section'), nav = p.querySelector('nav'); if (!sec) return; if (this.on) for (const b of [...nav.children]) if (/^(Jobs|Fox|Album|Bike)$/.test(b.textContent)) b.remove();
-      if (ui.tab === 'keys' && this.on) sec.innerHTML = KEYS; if (ui.tab !== 'ride') return; const row = document.createElement('div'); row.className = 'row'; row.innerHTML = '<span>Phone Snatcher</span>'; const add = (t, f) => { const b = document.createElement('button'); b.textContent = t; b.onclick = f; row.append(b); };
+      if (ui.tab === 'keys' && this.on) sec.innerHTML = KEYS; if (ui.tab !== 'ride') return; const row = document.createElement('div'); row.className = 'row'; row.innerHTML = '<span>Vigilante Man</span>'; const add = (t, f) => { const b = document.createElement('button'); b.textContent = t; b.onclick = f; row.append(b); };
       if (this.busy) { add('Restart the run', () => { this.g.A.resume(); this.start(this.patch.id); }); add('End the run', () => { this.g.A.resume(); this.end('quit'); }); } else add('Back to the title', () => { this.g.A.resume(); this.title(); }); sec.prepend(row); };
   }
   // ---- before a run
@@ -87,7 +88,7 @@ export class Snatch {
   /** Out of the game and into the plain city: docks, jobs and the rest. */
   free() { const g = this.g; this.struggle.stop(); this.state = 'off'; this.hud.title(false); this.hud.run(false); this.hud.over(false); g.root.classList.remove('snatch'); this.audio(); const p = g.bike.pos; g.A.land(p.x, p.z); }
   /** On a phone: at the edge of what is built. Said now and then, not every frame. */
-  rim() { if (this.state !== 'run') return; const t = performance.now(); if (t < (this.rimAt || 0)) return; this.rimAt = t + 9000; this.hud.note('Edge of your patch', 'Turn back in. The fences are closer to the middle.', 2600); }
+  rim() { if (this.state !== 'run') return; const t = performance.now(); if (t < (this.rimAt || 0)) return; this.rimAt = t + 9000; this.hud.note('Edge of your patch', 'Turn back in. Lost Property is closer to the middle.', 2600); }
   async start(id) { self.LPS_AT?.('the start of a ride');
     if (region.on) { const W = HERE.find(p => p.id === id) || HERE[0]; if (W.id !== region.id) { // a phone holds one part of London at a time: fetch the other one, then start there
       this.saved.patch = W.id; this.save(); try { sessionStorage.setItem('lps-go', W.id); } catch {} this.hud.title(false); this.hud.note('Loading ' + W.name, 'One moment. Your phone holds one part of London at a time.', 30000); setTimeout(() => location.reload(), 400); return new Promise(() => {}); } }
@@ -118,7 +119,7 @@ export class Snatch {
     if (this.state === 'brief') { if (!flying) { this.state = 'count'; this.n = 3.4; hud.run(true); g.ui.riding(true); this.audio(); } return; }
     if (this.state === 'count') { const a = Math.ceil(this.n - .4); this.n -= dt; const b = Math.ceil(this.n - .4); if (b !== a || !this.beeped) { this.beeped = true; if (b > 0) { hud.count(b); this.sfx.beep(false); } } if (this.n <= .4) { this.state = 'run'; this.beeped = false; hud.count(SAY.go); this.sfx.beep(true); setTimeout(() => hud.count(''), 700); } return; }
     if (this.state !== 'run') return;
-    this.t -= dt; if (this.t <= 30 && !this.said30) { this.said30 = true; hud.note(SAY.last, this.bag.length ? 'Get the bag to a fence.' : '', 2600); } if (this.t <= 10 && Math.ceil(this.t) !== Math.ceil(this.t + dt)) this.sfx.tick(); if (this.t <= 0) return this.end('time');
+    this.t -= dt; if (this.t <= 30 && !this.said30) { this.said30 = true; hud.note(SAY.last, this.bag.length ? 'Get the bag to Lost Property.' : '', 2600); } if (this.t <= 10 && Math.ceil(this.t) !== Math.ceil(this.t + dt)) this.sfx.tick(); if (this.t <= 0) return this.end('time');
     this.cool = Math.max(0, this.cool - dt); this.reach = Math.max(0, this.reach - dt); g.bike.grab = this.reach > 0 ? this.side * Math.sin(Math.min(1, this.reach / .42) * Math.PI) : 0; if (this.chain && (this.chainT -= dt) <= 0) this.chain = 0;
     // the struggle, on its own clock: the world is slowed, a thumb is not
     const S = this.struggle; S.update(this.real || dt, dt, off); if (S.on === 'tug') this.reach = .21; /* the arm stays out */ if (this.state !== 'run') return;
@@ -134,12 +135,12 @@ export class Snatch {
     const film = this.heat.spotNear < POLICE.fenceShy * .6, shut = film || this.heat.near < POLICE.fenceShy, F = this.fence = this.drops.update(dt, B.x, B.z, true, shut); this.shut = shut;
     if (F && F.d < DROP.radius) { const fast = Math.abs(g.bike.v) > DROP.slow, why = !this.bag.length ? 'empty' : shut ? (this.heat.near < POLICE.fenceShy ? 'shy' : 'shyFilm') : fast ? 'fast' : ''; if (!why) this.bank(F); else if (this.told !== why) { this.told = why; hud.note(...SAY[why], 2200); if (why !== 'fast') this.sfx.shut(); } } else if (!F || F.d > DROP.radius + 4) this.told = '';
   }
-  bank(F) { const n = this.bag.length, sum = this.worth; this.cash += sum; this.banks++; this.bag = []; this.heat.ease(HEAT.banked); this.told = 'done'; this.hud.note(`${SAY.banked}: ${money(sum)}`, `${n} ${n === 1 ? 'phone' : 'phones'} at the ${F.name.split(',')[0].toLowerCase()}.`, 3000); this.hud.pop('+' + money(sum), 'cash'); this.sfx.bank(n); this.buzz(80); }
+  bank(F) { const n = this.bag.length, sum = this.worth; this.cash += sum; this.banks++; this.bag = []; this.heat.ease(HEAT.banked); this.told = 'done'; this.hud.note(`${SAY.banked}: ${money(sum)}`, `${n === 1 ? 'One owner says' : `${n} owners say`} thank you.`, 3000); this.hud.pop('+' + money(sum), 'cash'); this.sfx.bank(n); this.buzz(80); }
   buzz(ms) { try { navigator.vibrate?.(ms); } catch {} }
   /** The rider reaches out. */
   grab() {
     const g = this.g, bike = g.bike, P = g.traffic.people, hud = this.hud; if (this.state !== 'run') return; if (this.struggle.on) return this.struggle.press('pull'); if (this.cool > 0 || g.spill.on) return; const B = bike.pos, fwd = bike.fwd(), m = inReach(P, B, fwd, bike.v); this.reach = .42; this.side = m ? Math.sign(m.s) || 1 : this.side;
-    if (!m) { this.cool = REACH.whiff; this.sfx.whiff(); hud.pop(SAY.whiff, 'dim'); return; }
+    if (!m) { this.cool = REACH.whiff; this.sfx.whiff(); hud.pop(inReach(P, B, fwd, bike.v, true) ? SAY.theirs : SAY.whiff, 'dim'); return; }
     const p = m.p, s = state(p, P), up = s === 'up', c = { p, s, h: handset(p), up, at: [p.x, p.y + 1.9, p.z], seen: Math.min(HEAT.witnesses * HEAT.witness, witnesses(P, p.x, p.z, HEAT.witnessRange, p) * HEAT.witness), speed: clamp(Math.abs(bike.v) / PAY.topSpeed, 0, 1) }; this.cool = REACH.cooldown;
     const odds = STRUGGLE.odds[s]; if (odds && this.rnd() < at(odds, this.hard) && this.struggle.start(c, this.hard, this.lvl)) { startle(p, P, 6); alarm(P, p.x, p.z, 10); hud.pop(pickFrom(TUG, this.rnd()), 'say', c.at, g.camera); this.sfx.kept(); g.jar.hit(.2, 0, fwd); this.buzz(60); return; } // they hold on: a tug of war
     if (up && this.rnd() > ALERT_ODDS) return this.held(c);
@@ -162,8 +163,8 @@ export class Snatch {
   end(why) {
     const g = this.g, half = why === 'time' ? Math.round(this.worth * PAY.unbanked) : 0, total = this.cash + half, P = this.patch, S = this.saved, was = S.best[P.id] || 0; this.struggle.stop(); this.state = 'over'; this.heat.standDown(); this.drops.hide(); g.bike.grab = 0; g.A.hold('sprint', false); g.A.hold('brake', false);
     S.runs++; S.total += total; S.phones += this.taken; if (total > was) S.best[P.id] = total; this.save(); let rank = RANKS[0], next = null; for (const r of RANKS) if (total >= r[0]) rank = r; else { next = r; break; }
-    const E0 = ENDS[why] || ['Run ended', ''], E = [E0[0], `${E0[1]} ${SAY.reached(this.lvl)}`.trim()]; this.hud.run(false); g.ui.riding(false); this.audio(); why === 'nicked' ? this.sfx.nicked() : this.sfx.time(); this.buzz(why === 'nicked' ? 300 : 120);
-    this.hud.over({ title: E[0], text: E[1], bad: why === 'nicked', total, rank: rank[1], next: next ? `${money(next[0] - total)} more for “${next[1]}”.` : 'There is no rank above this one.', rows: [[this.taken, this.taken === 1 ? 'phone' : 'phones'], ['×' + this.bestChain, 'best chain'], [this.banks, this.banks === 1 ? 'cash-in' : 'cash-ins'], [money(why === 'time' ? this.worth - half + this.lost : this.worth + this.lost), 'lost']], best: total > was && total > 0 ? `A new best for ${P.name}.` : was ? `Best for ${P.name}: ${money(Math.max(was, total))}.` : '', tip: pickFrom(TIPS, this.rnd()) });
+    const E0 = ENDS[why] || ['Home for tea', ''], E = [E0[0], `${E0[1]} ${SAY.reached(this.lvl)}`.trim()]; this.hud.run(false); g.ui.riding(false); this.audio(); why === 'nicked' ? this.sfx.nicked() : this.sfx.time(); this.buzz(why === 'nicked' ? 300 : 120);
+    this.hud.over({ title: E[0], text: E[1], bad: why === 'nicked', total, rank: rank[1], next: next ? `${money(next[0] - total)} more for “${next[1]}”.` : 'There is no rank above this one.', rows: [[this.taken, this.taken === 1 ? 'phone rescued' : 'phones rescued'], ['×' + this.bestChain, 'best chain'], [this.banks, this.banks === 1 ? 'hand-in' : 'hand-ins'], [money(why === 'time' ? this.worth - half + this.lost : this.worth + this.lost), 'lost']], best: total > was && total > 0 ? `A new best for ${P.name}.` : was ? `Best for ${P.name}: ${money(Math.max(was, total))}.` : '', tip: pickFrom(TIPS, this.rnd()) });
   }
   /** A key means something else during a run. Returns the action, or undefined to leave it to the city. */
   key(code) { if (!this.busy) return undefined; if (this.struggle.on && code === 'KeyR') return 'none'; /* no walking away from a fight */ return code === 'Space' || code === 'KeyE' ? 'snatch' : code === 'KeyX' ? 'hop' : code === 'KeyJ' || code === 'KeyP' || code === 'KeyM' ? 'none' : undefined; }

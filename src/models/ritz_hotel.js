@@ -3,7 +3,7 @@
 // Walls are drawn in "wall frames": x to the viewer's right along the wall, y up, z out towards the viewer.
 import { classical } from './_walls.js';
 export const meta = {
-  id: 'ritz_hotel', name: 'The Ritz',
+  id: 'ritz_hotel', name: 'The Grand Hotel, Piccadilly',
   about: 'Opened in 1906, it was one of the first big steel-framed buildings in London. The arcade was borrowed from the rue de Rivoli in Paris.',
   kind: 'landmark', at: [51.5071, -0.1415], replaces: [166],
 };

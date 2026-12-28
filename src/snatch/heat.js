@@ -1,4 +1,4 @@
-// London Phone Snatcher: how wanted the rider is, and who comes after them.
+// Vigilante Man: how wanted the rider is, and who comes after them.
 // Both kinds of pursuer are ordinary traffic (src/traffic.js) with `chase` set: they keep to the road, take the shortest way a car may drive, and run the lights.
 //   Police cars: once one is near, the collar closes. When it is shut the run is over.
 //   The spotter: a delivery rider on a moped with a camera on his helmet. He cannot arrest anybody. He shouts, so that everybody near looks up from their phone, and if he stays close for long enough the rider is on camera and the heat jumps.

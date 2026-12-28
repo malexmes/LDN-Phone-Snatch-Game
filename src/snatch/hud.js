@@ -1,4 +1,4 @@
-// London Phone Snatcher: everything on the glass. The score, the clock, the heat, markers over the heads of people with phones, the thumb controls, the title and the results.
+// Vigilante Man: everything on the glass. The score, the clock, the heat, markers over the heads of people with phones, the thumb controls, the title and the results.
 // Built for a phone held upright first; a desk with a keyboard gets the same display without the thumb controls.
 import * as THREE from 'three';
 import { clamp } from '../data.js';
@@ -22,7 +22,7 @@ export class Hud {
     this.cardEl = el('div', 'sn-card off', '<b></b><span></span>', L); this.popEl = el('div', 'sn-pops', '', L); this.noteEl = el('div', 'sn-note off', '<b></b><span></span>', L); this.noteEl.setAttribute('role', 'status');
     this.collarEl = el('div', 'sn-collar off', `<div><i></i></div><span>${SAY.collar}</span>`, L); this.edge = el('div', 'sn-edge', '', L); this.countEl = el('div', 'sn-count off', '', L); this.chainEl = el('div', 'sn-chain off', '', L);
     // ---- thumbs
-    const P = this.pad = el('div', 'sn-pad off', '<div class="sn-steer"><div class="sn-track"><i></i></div></div><button class="sn-b sn-snatch">Snatch</button><button class="sn-b sn-boost"><i></i><b>Boost</b></button><button class="sn-b sn-brake">Brake</button><button class="sn-b sn-hop">Hop</button><button class="sn-b sn-view">View</button>', L);
+    const P = this.pad = el('div', 'sn-pad off', '<div class="sn-steer"><div class="sn-track"><i></i></div></div><button class="sn-b sn-snatch">Rescue</button><button class="sn-b sn-boost"><i></i><b>Boost</b></button><button class="sn-b sn-brake">Brake</button><button class="sn-b sn-hop">Hop</button><button class="sn-b sn-view">View</button>', L);
     const zone = P.firstChild, track = zone.firstChild, knob = track.firstChild; let id = null, x0 = 0;
     zone.onpointerdown = e => { on.wake(); if (id !== null) return; id = e.pointerId; x0 = e.clientX; try { zone.setPointerCapture(id); } catch {} track.style.left = e.clientX + 'px'; track.style.top = e.clientY + 'px'; track.classList.add('on'); knob.style.transform = ''; };
     zone.onpointermove = e => { if (e.pointerId !== id) return; this.steer = clamp((e.clientX - x0) / 58, -1, 1); knob.style.transform = `translateX(${(this.steer * 46).toFixed(1)}px)`; };
@@ -33,7 +33,7 @@ export class Hud {
     const Q = this.qteEl = el('div', 'sn-qte off', '<b></b><strong></strong><div class="sn-q-bar"><i></i><em></em><u></u></div><div class="sn-q-time"><i></i></div><div class="sn-q-hits"></div>', L); Q.setAttribute('role', 'status'); this.q = { title: Q.children[0], say: Q.children[1], fill: Q.children[2].children[0], zone: Q.children[2].children[1], needle: Q.children[2].children[2], time: Q.children[3].firstChild, hits: Q.children[4] };
     const F = this.fpad = el('div', 'sn-fpad off', `<button class="sn-f sn-f-l" data-k="left"><kbd>A</kbd><i>◀</i><b>${QTE.dodge}</b></button><button class="sn-f sn-f-b" data-k="block"><kbd>S</kbd><i>■</i><b>${QTE.guard}</b></button><button class="sn-f sn-f-r" data-k="right"><kbd>D</kbd><i>▶</i><b>${QTE.dodge}</b></button><button class="sn-f sn-f-go" data-k="pull"><kbd>Space</kbd><b>${QTE.pull}</b></button>`, L); this.goEl = F.lastChild.lastChild;
     for (const b of F.children) { b.onpointerdown = e => { e.preventDefault(); on.wake(); b.classList.add('down'); on.fight(b.dataset.k); }; b.onpointerup = b.onpointercancel = b.onpointerleave = () => b.classList.remove('down'); b.tabIndex = -1; }
-    this.keysEl = el('div', 'sn-keys off', '<kbd>Space</kbd> snatch <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ride <kbd>Shift</kbd> boost <kbd>X</kbd> hop <kbd>V</kbd> view <kbd>Esc</kbd> pause', L);
+    this.keysEl = el('div', 'sn-keys off', '<kbd>Space</kbd> rescue <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ride <kbd>Shift</kbd> boost <kbd>X</kbd> hop <kbd>V</kbd> view <kbd>Esc</kbd> pause', L);
     // ---- before and after
     this.titleEl = el('div', 'sn-title off', '', L); this.overEl = el('div', 'sn-over off', '', L); this.sheet = el('div', 'sn-sheet off', '', L); this.sheet.onclick = e => { if (e.target === this.sheet) this.sheet.classList.add('off'); };
   }
@@ -52,7 +52,7 @@ export class Hud {
     btn('How to play', () => this.how()); btn(MUSIC[s.music] || MUSIC.on, q => { q.textContent = MUSIC[this.on.music()]; }); btn(GFX[opts.quality] || GFX.auto, q => { q.textContent = GFX[this.on.quality()]; }); btn('Time of day', q => { q.textContent = this.on.time(); }); btn('Free ride', () => this.on.free()); btn('Credits', () => this.on.credits());
     el('p', 'sn-small', FICTION, box); if (!s.runs && !s.seen) { s.seen = 1; this.how(); } go.focus({ preventScroll: true });
   }
-  how() { const S = this.sheet; S.innerHTML = ''; const c = el('div', 'sn-box', '<h2>How to play</h2>', S), u = el('ol', '', '', c); for (const [b, t] of HOW) { const li = el('li', '', '', u); el('b', '', '', li).textContent = b; li.append(t); } el('p', 'sn-small', '', c).textContent = this.touch ? 'Slide a thumb anywhere to steer. The bike pedals by itself: Brake slows it, Boost is a burst from the battery.' : 'Space or E snatches. W A S D or the arrow keys ride, Shift is a burst from the battery, X hops a kerb.'; const ul = el('ul', 'sn-tips', '', c); for (const t of TIPS) el('li', '', '', ul).textContent = t; const b = el('button', 'sn-go', 'Got it', c); b.onclick = () => S.classList.add('off'); S.classList.remove('off'); b.focus({ preventScroll: true }); }
+  how() { const S = this.sheet; S.innerHTML = ''; const c = el('div', 'sn-box', '<h2>How to play</h2>', S), u = el('ol', '', '', c); for (const [b, t] of HOW) { const li = el('li', '', '', u); el('b', '', '', li).textContent = b; li.append(t); } el('p', 'sn-small', '', c).textContent = this.touch ? 'Slide a thumb anywhere to steer. The bike pedals by itself: Brake slows it, Boost is a burst from the battery.' : 'Space or E takes a stolen phone back. W A S D or the arrow keys ride, Shift is a burst from the battery, X hops a kerb.'; const ul = el('ul', 'sn-tips', '', c); for (const t of TIPS) el('li', '', '', ul).textContent = t; const b = el('button', 'sn-go', 'Got it', c); b.onclick = () => S.classList.add('off'); S.classList.remove('off'); b.focus({ preventScroll: true }); }
   // ---- the run
   run(on) { for (const e of [this.bar, this.pad]) e.classList.toggle('off', !on); this.keysEl.classList.toggle('off', !on || this.touch); if (on) { clearTimeout(this.kt); this.kt = setTimeout(() => this.keysEl.classList.add('off'), 14000); } else { this.card(null); this.marks([], null); this.collar(0); this.chain(0); this.qte(null); this.noteEl.classList.add('off'); this.steer = 0; } }
   /** The figures along the top. */
@@ -62,7 +62,7 @@ export class Hud {
     const f = clamp(o.battery, 0, 1); if (Math.abs(f - (L.f ?? -1)) > .01) { L.f = f; this.fuel.style.transform = `scaleY(${f.toFixed(2)})`; this.boostEl.classList.toggle('flat', f < .04); }
   }
   /** Which way and how far to the nearest fence. turn: radians clockwise from straight ahead. */
-  fence(o) { const E = this.fenceEl; E.classList.toggle('off', !o); if (!o) return; E.firstChild.style.transform = `rotate(${o.turn.toFixed(2)}rad)`; E.classList.toggle('shut', !!o.shut); E.classList.toggle('full', !!o.full); this.text(E.lastChild, `Fence ${o.d < 1000 ? Math.round(o.d / 10) * 10 + ' m' : (o.d / 1000).toFixed(1) + ' km'}`); }
+  fence(o) { const E = this.fenceEl; E.classList.toggle('off', !o); if (!o) return; E.firstChild.style.transform = `rotate(${o.turn.toFixed(2)}rad)`; E.classList.toggle('shut', !!o.shut); E.classList.toggle('full', !!o.full); this.text(E.lastChild, `Lost Property ${o.d < 1000 ? Math.round(o.d / 10) * 10 + ' m' : (o.d / 1000).toFixed(1) + ' km'}`); }
   /** A marker over every phone near. L: [{ x, y, z, kind: 'far' | 'down' | 'up', hit, worth, tracked }]. */
   /** Where the map and the street's name are on the glass: nothing is drawn over them. Looked up twice a second. */
   zone() { const now = performance.now(); if (now - (this.zoneT || 0) > 500) { this.zoneT = now; const e = this.whereEl ??= document.querySelector('#ui > .where'), r = e && getComputedStyle(e).visibility !== 'hidden' && +getComputedStyle(e).opacity > .5 ? e.getBoundingClientRect() : null; this.zoneR = r && r.width ? r : null; } return this.zoneR; }

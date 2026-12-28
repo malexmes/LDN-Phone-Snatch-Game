@@ -1,4 +1,4 @@
-// London Phone Snatcher: the small sounds of a run, made in code and sent to the game's own mixer (src/sound/mixer.js).
+// Vigilante Man: the small sounds of a run, made in code and sent to the game's own mixer (src/sound/mixer.js).
 export class Sfx {
   constructor(sound) { this.sound = sound; }
   get ok() { const S = this.sound; return !!(S.c && S.m && S.c.state === 'running'); }
