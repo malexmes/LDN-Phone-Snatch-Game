@@ -38,8 +38,9 @@ Events are drawn from needs, age, place, weather and time of day. The baby is un
 - The player gets a hint before trouble: a grizzle, a look, a suspicious silence.
 - No more than one crisis at a time, and a quiet spell after each.
 - Crying is a puzzle. Check nappy, food, sleep, temperature and noise. A good guess is rewarded.
-- The poo explosion comes at most once a day. Find a changing table, use the bag, bin the nappy. Forget spare clothes and Dad's scarf is called into service.
+- **The poo explosion strikes at random, and has a nose for bad timing.** It likes the middle of a bridge, a packed train or the furthest point from a changing table. There is a rumble, a pause and a proud smile. Then the race begins: find a table, improvise on a park bench or ask a kind stranger. Every way out works, and each is funny in its own way. Forget spare clothes and Dad's scarf is called into service.
 - Dropped dummy, lost toy, asleep one minute before the destination.
+- The baby is **very cute** and knows it: big eyes, round cheeks, a woolly hat with ears. A smile arrives exactly when Dad is about to give up.
 - The baby is the wildcard. Each day holds at least one surprise that no plan covers, and every surprise can be recovered from.
 - Nothing bad happens to the baby. Being slow costs comfort, time and points.
 
@@ -73,7 +74,7 @@ Late home means a cold dinner and a rushed bath. It lowers the score and gets a 
 
 ## 6. London is a playground, and the pram makes it a puzzle
 
-There is no fixed route. A day has a spine (home, London, 10 km, home) and the player chooses everything between. Each district hides things worth finding: a view, a busker the baby loves, a smooth cut-through, a quiet bench, a changing table nobody knows about. What Dad finds goes in his notebook and helps on later days.
+There is no fixed route. A day has a spine (home, London, 10 km, home) and the player chooses everything between. London is open: walk where you like, turn down any street, follow the river or get on a bus. Each district hides things worth finding: a view, a busker the baby loves, a smooth cut-through, a quiet bench, a changing table nobody knows about. What Dad finds goes in his notebook and helps on later days.
 
 Four routes are offered: fastest, step-free, easiest for the pram and best for the baby. Each shows distance, time, steps, surface and what is unknown.
 
@@ -81,7 +82,16 @@ At a flight of steps without a lift there are always three choices: go round, ta
 
 ## 7. Dad is a character, and the day shows on him
 
-He is hopeful, over-prepared and always one coffee short. He talks to the baby all day, and the baby is a tough crowd. He never loses his temper with the baby.
+He is caring, anxious, responsible and fuelled by coffee. A big-hearted bungler with a flat white in one hand and a laminated plan in the other. Clearly middle class: a gilet, a tote bag, a reusable cup he is proud of and strong views on sourdough. He reads every sign, apologises to bollards and has packed for a small expedition. He gets it wrong constantly and never stops trying.
+
+| Trait | How it plays |
+|---|---|
+| **Caring** | Talks and sings to the baby all day. Comforting works better the more often he does it |
+| **Anxious** | Checks the bag again. Imagines the worst, out loud. High worry makes his hands shake in the small games |
+| **Coffee-fuelled** | Full of coffee he is quick, chatty and overconfident. Without it he narrates his own decline |
+| **Responsible** | Home by bath time matters to him. He would rather be late than unkind |
+
+The type is an old one: the loving, hapless father. He is our own invention in looks, voice, name and catchphrases, and must not resemble any existing cartoon dad.
 
 | What the player sees | What drives it |
 |---|---|

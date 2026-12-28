@@ -1,10 +1,12 @@
 # The prototype: one day, one baby and the South Bank
 
+**Approved by the owner on 28 December 2026, for iPhone only, in a new private repository.**
+
 **Its job is to answer two questions. Is it funny and absorbing for ten minutes? Does it survive on real phones?**
 
 ## What the player does
 
-Steps 4 to 7 can be done in any order. There is no marked path, and there are three small things to discover.
+Steps 4 to 7 can be done in any order. The South Bank is where the day starts, and the player may wander off it. There is no marked path, and there are three small things to discover.
 
 1. Picks a home station from nine.
 2. Packs the bag. There is never quite enough room.
@@ -44,7 +46,6 @@ It is a shortened Episode 1 day of about ten minutes with a 5 km target. The ful
 | Test | Pass |
 |---|---|
 | iPhone 16, in Safari and in Chrome | Three days in a row with no reload |
-| One Android phone with 6 GB of memory | The same |
 | Leaving the game for a phone call and coming back | Same moment, same mood |
 | Closing the tab in the middle of a day | Same moment on return |
 | Five people who are not us | Four of them want another day |
@@ -53,7 +54,5 @@ If the iPhone test fails twice after fixes, work stops and we look at the fallba
 
 ## What I need from you
 
-- Approval to build it.
-- A choice of home for the code. I suggest a new private repository.
-- Your iPhone 16 for ten minutes at step 4, and somebody with an Android phone.
-- For step 5 on a real iPhone or iPad: Apple Developer membership (99 US dollars a year) or a Mac with Xcode. The simulator does not need either.
+- Your iPhone 16 for ten minutes at step 4.
+- For step 5 on a real iPhone: Apple Developer membership (99 US dollars a year) or a Mac with Xcode. The simulator does not need either.

@@ -33,6 +33,10 @@ Pram Dad will do three things differently.
 
 The limits are targets. They have not been reached yet. Apple publishes no figure for what a page may use.
 
+### Preferred route to test first: one open London, drawn more simply
+
+The owner wants free exploration. Separate districts would limit it. The prototype will therefore first try a lighter, picture-book London made from the same map, cut into tiles of about 250 m that arrive and leave as Dad walks. Simple building shapes need far less memory than today's detailed ones. If it stays inside the budget, London has no walls. If not, the districts above are the fallback.
+
 ## 3. "Never crash" is designed in, and then tested
 
 No website can promise that a phone will never close it. What we can do is make that rare and harmless.
@@ -80,7 +84,7 @@ All files are inside the app and it works offline. The web view gets them throug
 | Milestone | What it delivers | Moves on only when |
 |---|---|---|
 | 1 and 2 | These documents | You approve them |
-| 3 | Browser prototype, then the same day in an iOS app | Three days in a row on a real iPhone and a real Android phone |
+| 3 | Browser prototype, then the same day in an iOS app | Three days in a row on a real iPhone |
 | 4 | Full rules and all of Episode 1 | Players laugh, and finish |
 | 5 | Every home station, trains, Tube and buses | No impossible day in a thousand simulated ones |
 | 6 | More districts, St Pancras first. Episodes 2 and 3 | Budget holds in every district |

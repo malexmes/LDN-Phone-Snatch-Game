@@ -87,7 +87,7 @@ From the TfL feed of the route, in order: St Albans City, Radlett, Elstree & Bor
 
 The last four are in central London. Living at Blackfriars makes the train ride very short, so I suggest the first nine as homes and the last four as places to arrive.
 
-## 7. Eight risks matter most
+## 7. Seven risks matter most
 
 | Risk | Likelihood | Response |
 |---|---|---|
@@ -97,17 +97,16 @@ The last four are in central London. Living at Blackfriars makes the train ride 
 | Wrong accessibility information upsets real people | Medium | Dated sources, "unknown" as a real answer, and a notice that this is a game and not a travel guide |
 | Railway or landmark trademarks | Medium | Station names as plain facts, own liveries, no logos. Keep "Thameslink" out of the App Store title and keywords. A solicitor should check before launch |
 | The code is public and MIT licensed | Certain today | Anybody may copy or sell it. See the decision below |
-| Android phones vary widely | Medium | Three quality levels chosen on loading. No Android phone has been tested yet |
 | Too much game for one release | High | Release episodes one at a time |
 
-## 8. Four decisions are yours
+## 8. The first decisions are made
 
-| Decision | My recommendation |
+| Decision | Answer, 28 December 2026 |
 |---|---|
-| Build the prototype in [PROTOTYPE.md](PROTOTYPE.md)? | Yes |
-| Where should Pram Dad live? | A new private repository. The present one is public under MIT, so new art and writing put there could be sold by anybody |
-| What does the browser version include? | Episode 1, free. The app holds all of it. A full proposal follows later |
-| Which phones do we promise? | iPhone 12 and later, and Android phones with 6 GB of memory. To be confirmed by testing |
+| Build the prototype? | Yes |
+| Where does it live? | A new private repository |
+| Which phones? | iPhone only for now. iPad and Android wait |
+| What is free in the browser and what is paid? | Open. A proposal comes before any work on it |
 
 ## What has not been done
 

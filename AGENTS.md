@@ -5,9 +5,10 @@ Read this before changing anything. It holds the owner's standing requirements. 
 ## The product
 
 - **Pram Dad**, "London is hard enough. Try doing it with a baby." A funny, warm game about a father, a pram and a day in London.
-- One game, two homes: a **mobile browser** (iPhone and Android) and a **native iOS app** (iPhone and iPad). Neither may crash. Stability comes before looks.
+- **iPhone only for now** (owner's decision, 28 December 2026): the iPhone browser first, then a native iPhone app. iPad and Android wait. It must not crash. Stability comes before looks.
 - The story runs in **clear episodes**. The baby grows from newborn to toddler, and what the baby needs changes with age.
 - Every day has the same spine: leave a home station between St Albans City and London, walk 10 km, look after the baby and be home before dinner and bath time.
+- The player can **explore London freely**. The day has a start and an end, never a fixed route.
 - Humour is kind. It never mocks parents, children, disabled people or strangers. Nothing frightening or harmful ever happens to the baby.
 
 ## Never
@@ -34,6 +35,6 @@ Read this before changing anything. It holds the owner's standing requirements. 
 
 ## Report honestly
 
-Use these words exactly, and never a later one without evidence: written, built, tested in an emulated phone, tested in the iOS simulator, tested on a physical iPhone, tested on a physical Android phone, tested on a physical iPad, on TestFlight, submitted, approved.
+Use these words exactly, and never a later one without evidence: written, built, tested in an emulated phone, tested in the iOS simulator, tested on a physical iPhone, on TestFlight, submitted, approved.
 
 After each milestone: what was done, files changed, tests and results, problems, decisions, licence doubts and what comes next. Then wait for approval.
