@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+	How `xcodebuild -exportArchive` signs the archived app and where it sends it.
+	The TestFlight workflow uses this file. `xcodebuild -help` lists every key.
+	teamID is empty here: tools/ios-stamp.mjs writes it in on the build machine.
+-->
+<plist version="1.0">
+<dict>
+	<!-- For App Store Connect, which is where TestFlight builds go. -->
+	<key>method</key>
+	<string>app-store-connect</string>
+	<!-- Send the signed app to Apple, rather than leave an .ipa file on the build machine. -->
+	<key>destination</key>
+	<string>upload</string>
+	<!-- Let Xcode find or make the distribution certificate and the provisioning profile. -->
+	<key>signingStyle</key>
+	<string>automatic</string>
+	<key>teamID</key>
+	<string></string>
+	<!-- Keep the build number the workflow chose, so a build in TestFlight can be traced to its run. -->
+	<key>manageAppVersionAndBuildNumber</key>
+	<false/>
+	<!-- Send the symbols, so Apple's crash reports show function names. -->
+	<key>uploadSymbols</key>
+	<true/>
+</dict>
+</plist>
