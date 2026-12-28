@@ -1,0 +1,42 @@
+# Builds the iPhone app without signing, runs it on a simulated iPhone on one of GitHub's Macs, and writes down how much memory Apple's browser engine takes.
+# Needs no Apple account. A simulated iPhone does not enforce a real one's memory limit: read the figures, not just whether it ran.
+name: iPhone check
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, ios-wrapper]
+    paths: ['src/**', 'ios/**', 'capacitor.config.json', '.github/workflows/iphone-check.yml']
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync ios
+      - name: Build the app for a simulated iPhone
+        working-directory: ios/App
+        run: |
+          set -o pipefail
+          xcodebuild build -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO | tail -15
+      - name: Run it and measure memory
+        run: |
+          mkdir -p shots; app="$(find "$RUNNER_TEMP/dd/Build/Products" -maxdepth 2 -name App.app | head -1)"
+          id="$(xcrun simctl list devices available -j | python3 -c "import json,sys; D=[d for v in json.load(sys.stdin)['devices'].values() for d in v if d['name'].startswith('iPhone')]; D.sort(key=lambda d: d['name']!='iPhone 16'); print(D[0]['udid']); print(D[0]['name'],file=sys.stderr)")"
+          xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b | tail -1; xcrun simctl install "$id" "$app"
+          bundle="$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")"; xcrun simctl launch "$id" "$bundle"
+          for i in $(seq 1 40); do sleep 5; line=""
+            for kind in WebContent GPU; do for p in $(pgrep -f "com.apple.WebKit.$kind" || true); do line="$line | $kind $p rss $(( $(ps -o rss= -p $p || echo 0) / 1024 )) MB $(sudo footprint -p $p 2>/dev/null | grep -iE 'phys_footprint' | tr -s ' \n' ' ')"; done; done
+            echo "$((i * 5)) s$line"; if [ $((i % 5)) = 0 ]; then xcrun simctl io "$id" screenshot "shots/$((i * 5)).png" >/dev/null 2>&1 || true; fi; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: shots
