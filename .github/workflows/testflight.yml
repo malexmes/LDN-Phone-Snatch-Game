@@ -1,0 +1,192 @@
+# Builds the iPhone app and sends it to TestFlight, Apple's service for trying an app before it is in the App Store.
+# It runs only when somebody starts it by hand: Actions, "Send the iPhone app to TestFlight", Run workflow. It never runs on a push.
+# docs/TESTFLIGHT.md says what to set up at Apple and in this repository before the first run, and what has not been tried yet.
+#
+# It needs five settings (Settings, Secrets and variables, Actions) and stops at once, naming them, if any is missing:
+#   variables  APPLE_TEAM_ID                         the ten characters that name the Apple Developer team
+#              IOS_BUNDLE_ID                         the app's identifier as registered with Apple, such as com.yourname.londonphonesnatcher
+#   secrets    APP_STORE_CONNECT_API_KEY_ID          the Key ID of an App Store Connect API team key that has the Admin role
+#              APP_STORE_CONNECT_API_ISSUER_ID       the Issuer ID shown above the list of team keys
+#              APP_STORE_CONNECT_API_KEY_P8_BASE64   the downloaded AuthKey_....p8 file, encoded as base64
+#
+# How it signs: the app is archived unsigned, then `xcodebuild -exportArchive` signs it with the team's cloud-managed
+# distribution certificate and uploads it. So no certificate or profile is kept anywhere, and no test device has to be registered.
+# The steps that run other people's code (npm ci, the build, Xcode's compile) are not given the secrets. The key is written
+# to the machine's temporary folder for the one step that needs it and removed afterwards. Nothing secret is printed.
+name: Send the iPhone app to TestFlight
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+defaults:
+  run:
+    shell: bash
+jobs:
+  testflight:
+    name: Build the iPhone app and upload it
+    # Apple takes uploads built with Xcode 26 or later, and Capacitor 8 needs Xcode 26. This image has it.
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+      IOS_BUNDLE_ID: ${{ vars.IOS_BUNDLE_ID }}
+    steps:
+      - name: Check the five settings before doing any work
+        env:
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
+          KEY_P8_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8_BASE64 }}
+        run: |
+          problems=""
+          problem() { problems="${problems}- $1"$'\n'; echo "::error title=A TestFlight setting needs attention::$1"; }
+          squeeze() { printf '%s' "$1" | tr -d '[:space:]'; }
+          # The key as text. A secret that holds the .p8 file's own text is taken too, so a paste of the wrong form still works.
+          key_text() {
+            case "$KEY_P8_BASE64" in
+              *"BEGIN PRIVATE KEY"*) printf '%s\n' "$KEY_P8_BASE64" | tr -d '\r' ;;
+              *) squeeze "$KEY_P8_BASE64" | base64 --decode 2>/dev/null || true ;;
+            esac
+          }
+
+          [ -n "$APPLE_TEAM_ID" ] || problem "The repository variable APPLE_TEAM_ID is missing."
+          [ -n "$IOS_BUNDLE_ID" ] || problem "The repository variable IOS_BUNDLE_ID is missing."
+          [ -n "$KEY_ID" ] || problem "The repository secret APP_STORE_CONNECT_API_KEY_ID is missing."
+          [ -n "$ISSUER_ID" ] || problem "The repository secret APP_STORE_CONNECT_API_ISSUER_ID is missing."
+          [ -n "$KEY_P8_BASE64" ] || problem "The repository secret APP_STORE_CONNECT_API_KEY_P8_BASE64 is missing."
+
+          team='^[A-Z0-9]{10}$'
+          bundle='^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$'
+          key='^[A-Za-z0-9]+$'
+          issuer='^[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}$'
+          if [ -n "$APPLE_TEAM_ID" ] && ! [[ "$APPLE_TEAM_ID" =~ $team ]]; then
+            problem "The repository variable APPLE_TEAM_ID should be ten capital letters and digits, with nothing around them."
+          fi
+          if [ -n "$IOS_BUNDLE_ID" ]; then
+            if ! [[ "$IOS_BUNDLE_ID" =~ $bundle ]]; then
+              problem "The repository variable IOS_BUNDLE_ID should hold only letters, digits, hyphens and full stops, such as com.yourname.londonphonesnatcher."
+            fi
+            case "$IOS_BUNDLE_ID" in
+              com.example|com.example.*) problem "The repository variable IOS_BUNDLE_ID is still the placeholder. Use the bundle ID registered with Apple." ;;
+            esac
+          fi
+          if [ -n "$KEY_ID" ] && ! [[ "$(squeeze "$KEY_ID")" =~ $key ]]; then
+            problem "The repository secret APP_STORE_CONNECT_API_KEY_ID should be letters and digits only. Save it again."
+          fi
+          if [ -n "$ISSUER_ID" ] && ! [[ "$(squeeze "$ISSUER_ID")" =~ $issuer ]]; then
+            problem "The repository secret APP_STORE_CONNECT_API_ISSUER_ID should look like 12345678-abcd-1234-abcd-123456789abc. Save it again."
+          fi
+          if [ -n "$KEY_P8_BASE64" ]; then
+            if ! key_text | grep -c -e '-----BEGIN PRIVATE KEY-----' > /dev/null || ! key_text | grep -c -e '-----END PRIVATE KEY-----' > /dev/null; then
+              problem "The repository secret APP_STORE_CONNECT_API_KEY_P8_BASE64 does not decode to a whole .p8 key. Encode the AuthKey file as base64 again and save it again."
+            fi
+          fi
+
+          if [ -n "$problems" ]; then
+            help="Set these under Settings, Secrets and variables, Actions, then run the workflow again. docs/TESTFLIGHT.md says where each value comes from."
+            { echo "### The TestFlight build did not start"; echo; printf '%s' "$problems"; echo; echo "$help"; } >> "$GITHUB_STEP_SUMMARY"
+            echo "Nothing was built. $help"
+            exit 1
+          fi
+          echo "All five settings are there and have the right shape."
+
+      - name: Check that the build machine has Xcode 26 or later
+        run: |
+          xcodebuild -version
+          major="$(xcodebuild -version | sed -n 's/^Xcode \([0-9][0-9]*\).*/\1/p')"
+          if [ -z "$major" ] || [ "$major" -lt 26 ]; then
+            echo "::error title=Xcode is too old::Apple takes uploads built with Xcode 26 or later, and this machine's Xcode is older."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+
+      # A second or third attempt of the same run gets its own build number (12.2, 12.3), because Apple refuses one it has seen.
+      - name: Write the bundle ID, the version, the build number and the team into the project
+        run: |
+          build="$GITHUB_RUN_NUMBER"
+          if [ "${GITHUB_RUN_ATTEMPT:-1}" -gt 1 ]; then build="$build.$GITHUB_RUN_ATTEMPT"; fi
+          node tools/ios-stamp.mjs "$IOS_BUNDLE_ID" "$build" "$APPLE_TEAM_ID" | tee "$RUNNER_TEMP/stamped.txt"
+
+      - name: Copy the built site into the iPhone project
+        run: |
+          npx cap sync ios
+          test -f ios/App/App/public/index.html
+          plutil -lint ios/App/App/Info.plist ios/ExportOptions.plist
+
+      # These two steps run in ios/App and name the project and the scheme as Capacitor's own `npx cap build ios` does.
+      # The project has no scheme file: xcodebuild makes the scheme "App" for the target by itself, and -list shows it.
+      - name: Fetch Capacitor's iPhone libraries
+        working-directory: ios/App
+        run: |
+          xcodebuild -resolvePackageDependencies -project App.xcodeproj
+          xcodebuild -list -project App.xcodeproj
+
+      # Unsigned on purpose. Signing here would need a development certificate and a registered test device, and the team may have neither.
+      - name: Archive the app
+        working-directory: ios/App
+        run: |
+          xcodebuild archive \
+            -project App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO
+          app="$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app"
+          if [ ! -f "$app/public/index.html" ]; then
+            echo "::error title=The archive is not whole::The archived app has no web files in it."
+            exit 1
+          fi
+          du -sh "$app"
+
+      # -allowProvisioningUpdates lets Xcode make the distribution profile, and use the cloud-managed certificate, with the API key.
+      # ios/ExportOptions.plist says to sign automatically and to upload the result to App Store Connect.
+      - name: Sign the app and upload it to App Store Connect
+        timeout-minutes: 30
+        env:
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
+          KEY_P8_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8_BASE64 }}
+        run: |
+          squeeze() { printf '%s' "$1" | tr -d '[:space:]'; }
+          key_id="$(squeeze "$KEY_ID")"
+          issuer_id="$(squeeze "$ISSUER_ID")"
+          umask 077
+          mkdir -p "$RUNNER_TEMP/private_keys"
+          trap 'rm -rf "$RUNNER_TEMP/private_keys"' EXIT
+          key_file="$RUNNER_TEMP/private_keys/AuthKey_$key_id.p8"
+          case "$KEY_P8_BASE64" in
+            *"BEGIN PRIVATE KEY"*) printf '%s\n' "$KEY_P8_BASE64" | tr -d '\r' > "$key_file" ;;
+            *) squeeze "$KEY_P8_BASE64" | base64 --decode > "$key_file" ;;
+          esac
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist ios/ExportOptions.plist \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$key_file" \
+            -authenticationKeyID "$key_id" \
+            -authenticationKeyIssuerID "$issuer_id"
+          {
+            echo "### Sent to App Store Connect"
+            echo
+            cat "$RUNNER_TEMP/stamped.txt"
+            echo
+            echo "Apple now checks the build, which takes some minutes. It then shows in App Store Connect, under the app's TestFlight tab."
+            echo "If Apple finds a fault it emails the account holder. docs/TESTFLIGHT.md says how to add testers."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Make sure the key is gone from the build machine
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/private_keys"
