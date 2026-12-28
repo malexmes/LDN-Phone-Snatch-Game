@@ -10,3 +10,9 @@ venv/
 # only used when filming; large and rebuilt by tools
 *.mp4
 *.wav
+# Apple signing keys and finished iPhone builds: never in the repository (docs/TESTFLIGHT.md)
+*.p8
+*.p12
+*.mobileprovision
+*.xcarchive
+*.ipa
