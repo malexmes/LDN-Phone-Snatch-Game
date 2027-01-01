@@ -70,6 +70,17 @@ Pensioners, children, parents, anybody with a pram and anybody on a bench never 
 
 Every one of these numbers is a pair in `src/snatch/rules.js`, written `[at level 1, at level 5]`. Change `LEVEL.phones` to make the climb slower or faster.
 
+### London behind the title, on a computer
+
+| Control | What it does |
+|---|---|
+| The light, along the foot of the title | London as it is now, morning, midday, golden hour, dusk, blue hour or night. The choice is kept for the next visit. T steps through them while you ride |
+| See London | Clears the title and leaves the city: Tower Bridge, Westminster, the London Eye, St Paul's and Admiralty Arch. Left and right move between them. Esc goes back |
+| Ride here | Puts you on the street beside the view, in the free ride |
+| V, during a run | Next camera: chase, low, wide, or through the rider's eyes |
+
+Phones keep the street behind the title, because they only hold one part of London at a time. The views are in `src/snatch/reel.js`.
+
 ### Where you can ride
 
 | Part of the map | What is there |

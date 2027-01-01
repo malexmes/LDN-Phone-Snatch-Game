@@ -13,6 +13,9 @@ const spring = (s, to, w, z, dt) => { for (let n = Math.max(1, Math.ceil(dt * w 
 // the patches of newer tarmac where the road was dug up, exactly where ground.js draws them
 const texel = (x, y) => hash((y & 255) * 256 + (x & 255), 3), patch = (x, z) => { const u = Math.floor(x / 9) * .137 * 256 - .5, v = Math.floor(z / 5) * .311 * 256 - .5, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j; return lerp(lerp(texel(i, j), texel(i + 1, j), a), lerp(texel(i, j + 1), texel(i + 1, j + 1), a), b) > .86; };
 
+/** Where the camera rides behind the bike: metres back and up, tilt, lens. */
+export const RIGS = { chase: { d: 3.9, y: 2.15, pitch: -.17, fov: 58 }, low: { d: 3.3, y: .95, pitch: .03, fov: 66 }, wide: { d: 6.6, y: 3.3, pitch: -.2, fov: 56 } };
+
 export class Feel {
   constructor(B) { this.B = B; this.lean = [0, 0]; this.nose = [0, 0]; this.head = null; this.acc = 0; this.dip = [0, 0]; this.gear = 1; this.phase = 0; this.t = 0; this.foot = 0; this.still = 0; this.tilt = 0; this.lift = 0; this.into = 0; this.kicks = []; this.pv = 0; this.name = 0; this.jolt = 0; this.back = null; this.neck = { x: [0, 0], y: [0, 0], z: [0, 0], r: [0, 0, 0] }; this.breath = 0; this.warm = 0; this.f = { y: 0, pitch: 0, roll: 0, fork: 0 }; B.under = { kind: 'asphalt', rough: .16 }; B.cadence = 0; B.brake = 0; B.jolt = 0; }
   reset() { this.lean = [0, 0]; this.nose = [0, 0]; this.dip = [0, 0]; this.head = null; this.back = null; this.kicks.length = 0; this.pv = 0; this.acc = 0; this.tilt = this.lift = this.into = 0; this.patch = undefined; }
@@ -60,8 +63,8 @@ export class Feel {
   }
   /** From behind: hangs on a soft line, so it drops back as you pull away and swings wide in a turn. */
   chase(cam, dt) {
-    const B = this.B, m = quiet.matches ? 0 : 1, v = Math.abs(B.v), p = B.pos; let c = this.back; if (!c || Math.hypot(c.x - p.x, c.z - p.z) > 9) c = this.back = { x: p.x, z: p.z, a: B.yaw, d: 3.9, y: B.y, side: 0, sway: 0 }; c.x = damp(c.x, p.x, 9, dt); c.z = damp(c.z, p.z, 9, dt); c.y = damp(c.y, B.y, 7, dt); c.a += angleTo(c.a, B.yaw) * (1 - Math.exp(-dt * (2.2 + v * .28)));
-    const a = c.a + B.look, sx = Math.sin(a), sz = -Math.cos(a); let tx = c.x - sx * 3.9, tz = c.z - sz * 3.9, dx = tx - p.x, dz = tz - p.z, far = Math.hypot(dx, dz) || 1; dx /= far; dz /= far; let free = this.room(p.x, 1.45, p.z, dx, dz, far); const later = () => { let f = far; for (const t of [.18, .4]) f = Math.min(f, this.room(p.x, 1.45, p.z, dx, dz, far, t) + t * 2); return f; }; let next = later(); // something is about to drive in between: start moving up before it does
+    const B = this.B, m = quiet.matches ? 0 : 1, v = Math.abs(B.v), p = B.pos, G = RIGS[B.rig] || RIGS.chase, D = G.d; let c = this.back; if (!c || Math.hypot(c.x - p.x, c.z - p.z) > 9) c = this.back = { x: p.x, z: p.z, a: B.yaw, d: D, y: B.y, side: 0, sway: 0 }; c.x = damp(c.x, p.x, 9, dt); c.z = damp(c.z, p.z, 9, dt); c.y = damp(c.y, B.y, 7, dt); c.a += angleTo(c.a, B.yaw) * (1 - Math.exp(-dt * (2.2 + v * .28)));
+    const a = c.a + B.look, sx = Math.sin(a), sz = -Math.cos(a); let tx = c.x - sx * D, tz = c.z - sz * D, dx = tx - p.x, dz = tz - p.z, far = Math.hypot(dx, dz) || 1; dx /= far; dz /= far; let free = this.room(p.x, 1.45, p.z, dx, dz, far); const later = () => { let f = far; for (const t of [.18, .4]) f = Math.min(f, this.room(p.x, 1.45, p.z, dx, dz, far, t) + t * 2); return f; }; let next = later(); // something is about to drive in between: start moving up before it does
     // short of room: look for a way round to one side, and swing there gently
     let to = 0; if (Math.min(free, next) < far - .3 || Math.abs(c.sway) > .02) { let best = Math.min(free, next, far) - Math.abs(c.sway) * .5; for (const q of [.35, -.35, .7, -.7]) { const n = Math.cos(q), i = Math.sin(q), f = this.room(p.x, 1.45, p.z, dx * n - dz * i, dx * i + dz * n, far) - Math.abs(q) * 1.4 - Math.abs(q - c.sway) * .5; if (f > best + .25) { best = f; to = q; } } } c.sway = damp(c.sway, to, 3.2, dt); if (Math.abs(c.sway) > .004) { const n = Math.cos(c.sway), i = Math.sin(c.sway);[dx, dz] = [dx * n - dz * i, dx * i + dz * n]; free = this.room(p.x, 1.45, p.z, dx, dz, far); next = later(); } next = Math.min(free, Math.max(next, .8)); c.d = Math.min(free, Math.max(damp(c.d, next, next < c.d ? 7 : 2.4, dt), c.d - 8 * dt)); /* eight metres a second is brisk, not a cut */ let x = p.x + dx * c.d, z = p.z + dz * c.d;
     // lean out round lamp posts and trunks well before reaching them, on whichever side is nearer
@@ -75,6 +78,6 @@ export class Feel {
       if (Math.abs(q) > Math.abs(push)) push = q;
     }
     c.side = damp(c.side, push, 13, dt); const w = { x: x - dz * c.side, z: z + dx * c.side }; for (let i = 0; i < 2; i++) { B.s.bumpPosts(w, .24); B.s.resolve(w, .3); }
-    cam.position.set(w.x, c.y + 2.15 - B.camPitch * 2.4 * clamp(c.d / 3.9, .3, 1) + (1 - clamp(c.d / 3.9, 0, 1)) * .35, w.z); if (cam.position.y < B.y + .4) cam.position.y = B.y + .4; const ax = p.x + sx * 2.6 - w.x, az = p.z + sz * 2.6 - w.z, yaw = Math.atan2(ax, -az); cam.rotation.order = 'YXZ'; cam.rotation.set(-.17 + B.camPitch, -yaw, -B.lean * .1 * m); this.zoom(cam, 58 + v * .5 * (m || .3), dt);
+    cam.position.set(w.x, c.y + G.y - B.camPitch * 2.4 * clamp(c.d / D, .3, 1) + (1 - clamp(c.d / D, 0, 1)) * .35, w.z); if (cam.position.y < B.y + .4) cam.position.y = B.y + .4; const ax = p.x + sx * 2.6 - w.x, az = p.z + sz * 2.6 - w.z, yaw = Math.atan2(ax, -az); cam.rotation.order = 'YXZ'; cam.rotation.set(G.pitch + B.camPitch, -yaw, -B.lean * .1 * m); this.zoom(cam, G.fov + v * .5 * (m || .3), dt);
   }
 }

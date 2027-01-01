@@ -206,6 +206,8 @@ export const MIRROR = 'material.specularColor = mix(material.specularColor, vec3
 export const ACROSS = '#include <lights_fragment_maps>\n#if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )\nif (fStreet > .01) { vec3 o = normalize((vec4(normal, 0.) * viewMatrix).xyz), up = getIBLIrradiance(normalize((viewMatrix * vec4(-o.x * .8, .6, -o.z * .8, 0.)).xyz)); vec3 e = up; \n#if NUM_DIR_LIGHTS > 0\n e += directionalLights[0].color * fSunny;\n#endif\n radiance = mix(radiance, e * fHouse * .3183, fStreet); }\n#endif';
 export const surfaces = T => ({ tWall: { value: T.wall ??= wallSurface() }, tNoise: { value: T.noise }, uNight: U.uNight, uWet: U.uWet, uDay: U.uDay });
 
+/** Far away and edge on, a window's sums can come to no number at all, which the glow then smears into a black streak along the skyline. Whatever is not a number is put right here. */
+const WRONG = '\nbool wrong(vec3 v) { float d = dot(v, v); return isnan(d) || isinf(d) || !(d < 1e9); }\n', SOUND = 'if (wrong(fCol)) fCol = vec3(.3); if (wrong(fEmis)) fEmis = vec3(0.); if (wrong(fN) || dot(fN, fN) < 1e-6) fN = vec3(0., 0., 1.); if (wrong(vec3(fRough, fMetal, fGlass))) { fRough = .9; fMetal = 0.; fGlass = 0.; }';
 export function wallMat(T, signTex, frontTex, faces) {
   const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .9 }); m.shadowSide = THREE.DoubleSide; m.name = 'walls';
   m.onBeforeCompile = s => {
@@ -229,8 +231,8 @@ export function wallMat(T, signTex, frontTex, faces) {
         vId = vec2(detail.x & 65535u, detail.x >> 16);
         vC = uintBitsToFloat(detail.yzw);
         vWp = position; vWn = normal;`);
-    s.fragmentShader = s.fragmentShader.replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n' + FACADE)
-      .replace('#include <color_fragment>', 'facade(); diffuseColor.rgb = fCol;')
+    s.fragmentShader = s.fragmentShader.replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n' + FACADE + WRONG)
+      .replace('#include <color_fragment>', 'facade(); ' + SOUND + ' diffuseColor.rgb = fCol;').replace('#include <opaque_fragment>', 'if (wrong(outgoingLight)) outgoingLight = fCol * .2;\n#include <opaque_fragment>')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(fRough, fRough * .55, uWet * step(.3, fRough));')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = fMetal;')
       .replace('#include <normal_fragment_maps>', 'if (gl_FrontFacing) { vec3 wn = normalize(vWn), tg = abs(wn.y) > .99 ? vec3(1., 0., 0.) : normalize(cross(vec3(0., 1., 0.), wn)), bt = cross(wn, tg); normal = normalize((viewMatrix * vec4(tg * fN.x + bt * fN.y + wn * fN.z, 0.)).xyz); }')

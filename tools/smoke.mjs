@@ -16,7 +16,7 @@ g.p.on('response', r => {
 await g.p.goto(here + 'index.html', { waitUntil: 'domcontentloaded' }); // the game itself; index.html?ride is the plain city beneath it
 const bad = () => [...lost, ...g.errors.filter(e => e.startsWith('page:'))];
 while (Date.now() - t0 < most && !ok && !bad().length) {
-  const now = await g.p.evaluate(() => ({ ride: !!window.LDN, err: document.querySelector('.err')?.textContent, text: document.querySelector('.load p')?.textContent })).catch(() => ({}));
+  const now = await g.p.evaluate(() => ({ ride: !!window.LDN, err: document.querySelector('.err')?.textContent, text: document.querySelector('.load p[role=status]')?.textContent })).catch(() => ({}));
   if (now.err) lost.push('the page says: ' + now.err); if (now.text && now.text !== said.at(-1)) { said.push(now.text); console.log(((Date.now() - t0) / 1000).toFixed(1) + ' s', now.text); }
   ok = now.ride || said.includes('Setting out the docks'); await new Promise(r => setTimeout(r, 100));
 }

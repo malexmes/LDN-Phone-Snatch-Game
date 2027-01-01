@@ -107,8 +107,8 @@ function turnFox() { const first = !fox.saved.unlocked; if (spill.on) spill.stop
 /** Back on the bike, on the left of the nearest road, with a fresh hire. */
 function turnBike(from = 'the street') { const p = bike.pos, yaw = bike.yaw * 180 / Math.PI, g = streets.nearest(p.x, p.z, 400, 6), view = cam0(); game.stop(); fox.leave(); fly = { t: 0, d: .9, from: view }; ui.afoot(false); ui.hint(''); if (g) put(g, yaw); game.trip = { from, t: 0, m: 0 }; ui.toast('Back on the bike', 'Welcome back to modernity.', '', 2600); }
 function act(k) {
-  if (mode === 'docked' && k === 'use') return A.hire(); if (mode === 'photo' && (k === 'hop' || k === 'use')) return A.snap(); if (mode !== 'ride') return; if (k === 'snatch') return snatch?.grab(); if (k === 'none') return; if (spill.on) { if (k === 'use') spill.use(); if (['use', 'hop', 'view', 'bell'].includes(k)) return; } if (fox.on && foxAct(k)) return; if (k === 'use' && fox.offered(clock)) return turnFox(); if (k === 'bell') { sound.bell(); together.bell(); traffic.people.bell(bike.pos.x, bike.pos.z); bike.hero?.bell(); if (!fly && fox.rung(clock, U.uNight.value > .5, game.near(bike.pos.x, bike.pos.z))) ui.hint(`<kbd class="tap">E</kbd> ${OFFER}`); } if (k === 'sorry') { sound.sorry(); together.sorry(); traffic.people.bell(bike.pos.x, bike.pos.z); ui.said('Sorry!'); } if (k === 'hop') I.hop = true; if (k === 'view') bike.setView(bike.view ? 0 : 1); if (k === 'recover') { const g = streets.nearest(bike.pos.x, bike.pos.z, 400, 6); if (g) put(g, bike.yaw * 180 / Math.PI); }
-  if (k === 'time') { const o = ['now', 'morning', 'noon', 'golden', 'night']; ui.saved.time = o[(o.indexOf(ui.saved.time) + 1) % 5]; A.weather(); ui.save(); ui.toast(TIMES[ui.saved.time]?.name || 'As in London now', TIMES[ui.saved.time] ? '' : now.words.hour, '', 1600); } if (k === 'use' && dock && !fly) { if (!game.dock(dock)) return ui.toast('No free docking point', 'Try the next dock along.', '', 2500); const J = game.job; if (J?.dock === dock) { const f = game.finish(); if (f) game.receipt.done = f; } game.unlocks(); mode = 'docked'; bike.rider(false); ui.riding(false); ui.hint(''); } if (k === 'drop' && game.job) { game.stop(); ui.toast('Job dropped', '', '', 1600); }
+  if (mode === 'docked' && k === 'use') return A.hire(); if (mode === 'photo' && (k === 'hop' || k === 'use')) return A.snap(); if (mode !== 'ride') return; if (k === 'snatch') return snatch?.grab(); if (k === 'none') return; if (spill.on) { if (k === 'use') spill.use(); if (['use', 'hop', 'view', 'bell'].includes(k)) return; } if (fox.on && foxAct(k)) return; if (k === 'use' && fox.offered(clock)) return turnFox(); if (k === 'bell') { sound.bell(); together.bell(); traffic.people.bell(bike.pos.x, bike.pos.z); bike.hero?.bell(); if (!fly && fox.rung(clock, U.uNight.value > .5, game.near(bike.pos.x, bike.pos.z))) ui.hint(`<kbd class="tap">E</kbd> ${OFFER}`); } if (k === 'sorry') { sound.sorry(); together.sorry(); traffic.people.bell(bike.pos.x, bike.pos.z); ui.said('Sorry!'); } if (k === 'hop') I.hop = true; if (k === 'view') snatch?.on ? snatch.view() : bike.setView(bike.view ? 0 : 1); if (k === 'recover') { const g = streets.nearest(bike.pos.x, bike.pos.z, 400, 6); if (g) put(g, bike.yaw * 180 / Math.PI); }
+  if (k === 'time') { const o = ['now', 'morning', 'noon', 'golden', 'dusk', 'blue', 'night']; ui.saved.time = o[(o.indexOf(ui.saved.time) + 1) % o.length]; A.weather(); ui.save(); ui.toast(TIMES[ui.saved.time]?.name || 'As in London now', TIMES[ui.saved.time] ? '' : now.words.hour, '', 1600); } if (k === 'use' && dock && !fly) { if (!game.dock(dock)) return ui.toast('No free docking point', 'Try the next dock along.', '', 2500); const J = game.job; if (J?.dock === dock) { const f = game.finish(); if (f) game.receipt.done = f; } game.unlocks(); mode = 'docked'; bike.rider(false); ui.riding(false); ui.hint(''); } if (k === 'drop' && game.job) { game.stop(); ui.toast('Job dropped', '', '', 1600); }
 }
 /** Keys that mean something else to a fox. True if it dealt with this one. */
 function foxAct(k) {
@@ -127,9 +127,11 @@ canvas.addEventListener('pointermove', e => { const p = ptr.get(e.pointerId); if
 const up = e => { ptr.delete(e.pointerId); if (!ptr.size) { I.looking = false; touch.on = false; touch.steer = 0; } if (mode === 'aloft' && moved < 6 && e.type === 'pointerup') { const r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), camera); const o = r.ray.origin, d = r.ray.direction, t = -o.y / d.y; A.land(o.x + d.x * t, o.z + d.z * t); } }; canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
 canvas.addEventListener('wheel', e => { e.preventDefault(); if (mode === 'aloft') aloft.h = clamp(aloft.h * Math.exp(e.deltaY * .0012), 160, 3200); if (mode === 'photo') game.lens = clamp(game.lens * Math.exp(-e.deltaY * .0012), .8, 5); }, { passive: false }); addEventListener('contextmenu', e => { if (e.target === canvas) e.preventDefault(); });
 
+/** The graphics card gave up twice within five minutes: start the next try on Low, rather than fail the same way again and again. */
+function calmer() { try { const t = +sessionStorage.getItem('lps-lost') || 0; sessionStorage.setItem('lps-lost', Date.now()); if (Date.now() - t < 3e5 && ui) { ui.saved.quality = 'low'; ui.save(); } } catch {} }
 let lost = false; // the graphics card was taken away while the game was in front: see the phone's mark in boot()
 async function boot() {
-  canvas.addEventListener('webglcontextlost', () => { if (!document.hidden) { lost = true; flight?.drop(); location.reload(); } else addEventListener('visibilitychange', () => location.reload(), { once: true }); }); // the shapes live only on the graphics card: if it is taken away, start afresh. What was found is saved
+  canvas.addEventListener('webglcontextlost', () => { if (!document.hidden) { lost = true; flight?.drop(); calmer(); location.reload(); } else addEventListener('visibilitychange', () => location.reload(), { once: true }); }); // the shapes live only on the graphics card: if it is taken away, start afresh. What was found is saved
   ui = new UI(root, A); together = new Together(ui, sound); if (window.MARK) { const f = ui.progress.bind(ui); let l; ui.progress = (k, n) => { f(k, n); if (n !== l || !n) MARK((l = n) + ' ' + k.toFixed(2)); }; } renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.autoClear = false; renderer.info.autoReset = false; renderer.debug.checkShaderErrors = !import.meta.env?.PROD; // asking every program for its errors makes the graphics card finish it first
   scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(66, innerWidth / innerHeight, .08, 9000); finish = new Finish(renderer); let got = 0; const total = 21830869, on = n => { got += n; ui.progress(Math.min(.6, got / total * .6), 'Unfolding the map'); };
   if (SMALL) { // a phone builds the part of London round the patch it is going to ride in, and no more (src/region.js)
@@ -173,7 +175,7 @@ async function boot() {
   scene.add(roads = roadMap(streets)); roads.visible = false; A.quality(ui.saved.quality); A.weather(); sound.volume(ui.saved.vol); traffic.density = cars(); real.begin({ streets, traffic, props, world, bike, game }, !!ui.saved.live); addEventListener('resize', () => quality(quality.k)); const s = STARTS[0], [x, z, to] = self.FROM || project(s[1], s[2]) /* FROM: a place handed in by whatever page opens the game, perhaps with the way to face */, by = await together.start(), g = by && streets.nearest(by.x - Math.sin(by.yaw) * 9, by.z + Math.cos(by.yaw) * 9, 60, 6); g ? put(g, by.yaw * 180 / Math.PI) : put((self.FROM && to !== undefined && streets.nearest(x, z, 80, 5, to * Math.PI / 180)) || streets.nearest(x, z, 80, 5) || streets.nearest(x, z, 260, 6), self.FROM ? to : s[3]); // near other riders, if there are any
   if (props.L.plaque) plaques = new Plaques(scene, props.L.plaque, extras.plaque);
   spill = new Spill({ bike, camera, streets, people: traffic.people, sound, ui, keepIn: p => ground.keepIn(p) }); spill.done = () => { fly = { t: 0, d: .7, from: cam0() }; };
-  if (!PLAIN) { snatch = new Snatch({ A, ui, bike, streets, traffic, sound, scene, camera, spill, jar, K, root, few: phone, mode: () => mode, flying: () => !!fly, prepare: o => world.prepare?.(o), still(on) { fly = null; if (on) mode = 'still'; else if (mode === 'still') mode = 'ride'; } }); ui.extra = (c, B) => snatch.dial(c, B); ui.quiet = () => snatch.on; }
+  if (!PLAIN) { snatch = new Snatch({ A, ui, world, settling: () => waiting.size > 0, bike, streets, traffic, sound, scene, camera, spill, jar, K, root, few: phone, mode: () => mode, flying: () => !!fly, prepare: o => world.prepare?.(o), still(on) { fly = null; if (on) mode = 'still'; else if (mode === 'still') mode = 'ride'; } }); ui.extra = (c, B) => snatch.dial(c, B); ui.quiet = () => snatch.on; }
   together.onknock = (how, name) => { if (mode !== 'ride' || spill.on) return; const v = Math.hypot(...how.by); if (fox.on || !spill.start(how)) { bus('bump', v); jar.hit(.5, 0, how.by); bike.v *= .3; } else thrown(v); ui.toast(fox.on ? `${name} ran into you` : `${name} knocked you off`, ui.saved.rammed ? '' : 'Rather not? Choose “Leave me be” in the Menu.', '', 3500); ui.saved.rammed = 1; ui.save(); };
   together.onram = name => { if (!together.round) ui.toast(`You knocked ${name} off`, '', '', 2200); };
   bike.traffic = traffic; sound.attach({ now, traffic, life, props, streets, sky, camera, gp, bp, bounds: ground.bounds });
@@ -235,12 +237,20 @@ function resting(dt) {
   else settled += dt;
   return settled > 2;
 }
+/** One faulty step must not end the game: it is skipped and the next picture is drawn as usual. If nothing works for a while, the title is brought back; if that does not help either, the page says so and offers to start again. */
+let slips = 0;
 function tick(now) {
-  const raw = Math.min(.1, (now - prev) / 1000 || .016), real = jar.pass(raw, Math.min(.05, raw)), dt = real * (snatch?.slow(real) ?? 1) /* London Phone Snatcher: a struggle runs in slow motion */; prev = now; if (frozen) return requestAnimationFrame(tick);
+  try { picture(now); slips = 0; } catch (e) {
+    slips++; if (slips < 4) console.error(e); mend: try { renderer.setRenderTarget(null); if (slips === 60 && snatch?.on) { fly = null; snatch.title(); } if (slips !== 240 || document.querySelector('.stuck')) break mend;
+      const d = document.createElement('div'), b = document.createElement('button'); d.className = 'stuck'; d.setAttribute('role', 'alert'); d.textContent = 'The game has got stuck. '; b.textContent = 'Start again'; b.onclick = () => location.reload(); d.append(b); document.body.append(d); } catch (q) { if (slips < 4) console.error(q); }
+  }
+  requestAnimationFrame(tick);
+}
+function picture(now) {
+  const raw = Math.min(.1, (now - prev) / 1000 || .016), real = jar.pass(raw, Math.min(.05, raw)), dt = real * (snatch?.slow(real) ?? 1) /* London Phone Snatcher: a struggle runs in slow motion */; prev = now; if (frozen) return;
   sim(dt);
   if (resting(dt)) { company(raw); updateSound(dt); }
   else render(raw, dt);
-  requestAnimationFrame(tick);
 }
 let frozen = false, dry = false, nod = false; const jar = new Jar();
 /** Tests run the world quickly through this: same rules, no pictures. */
@@ -285,7 +295,7 @@ function render(raw, dt) {
   jar.draw(camera, () => finish.render(scene, camera, sky.exposure * (horizon?.lift || 1)));
   if (want) { want = false; ui.snapped(game.snap(camera, canvas)); }
   // step down if this machine cannot keep up
-  flight?.frame(); if (mode === 'ride' && !document.hidden) { frames++; const d = auto ? pace.frame(raw * 1000, finish.level, !waiting.size && !world.busy) : 0; if (d) quality(['low', 'medium', 'high'][finish.level + d]); }
+  flight?.frame(); if ((mode === 'ride' || mode === 'still' && snatch?.steady) && !document.hidden) { frames++; const d = auto ? pace.frame(raw * 1000, finish.level, !waiting.size && !world.busy) : 0; if (d) quality(['low', 'medium', 'high'][finish.level + d]); }
 }
 function see() {
   const p = bike.pos; for (const s of SIGHTS) if (!ui.saved.found.includes(s[0])) { const [x, z] = project(s[1], s[2]); if (Math.hypot(x - p.x, z - p.z) < s[3]) { ui.saved.found.push(s[0]); ui.save(); game.unlocks(); ui.marks(); sound.found(); if (s[0] === 'Elizabeth Tower') setTimeout(() => sound.chime(), 700); ui.toast(s[0], s[4], `${ui.saved.found.length} of ${SIGHTS.length} sights`); break; } }

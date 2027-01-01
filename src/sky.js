@@ -15,6 +15,9 @@ export const TIMES = {
   morning: { name: 'Morning', az: 118, el: 24, sun: 0xffedd6, si: 9.6, zen: 0x4a7fb8, hor: 0xc9d7df, glow: 0xffe3bf, amb: .95, exp: 1.62, cloud: .47, night: 0, fog: .00042, pg: 1, eg: 1, look: { con: 1.68, sat: 1.15, cool: 1.1, warm: .9, bloom: .03, key: .45 } },
   noon: { name: 'Midday', az: 196, el: 44, sun: 0xfff7ee, si: 9.8, zen: 0x3a73b4, hor: 0xc3d5e2, glow: 0xfff3dd, amb: .95, exp: 1.2, cloud: .5, night: 0, fog: .0003, pg: 1, eg: .9, look: { con: 1.6, sat: 1.16, cool: .9, warm: .45, bloom: .026, key: .34 } },
   golden: { name: 'Golden hour', az: 248, el: 12, sun: 0xffc07c, si: 9.6, zen: 0x4a6f9f, hor: 0xe6cdb2, glow: 0xffbe7c, amb: .9, exp: 1.55, cloud: .45, night: .12, fog: .0007, pg: [1, .97, 1.04], eg: .95, look: { con: 1.75, sat: 1.14, cool: 1.9, warm: 1.1, bloom: .05, key: .4 } },
+  // the sun on the rooftops and then below them: the lamps are lit and there is still colour in the sky. Both borrow the photograph of the golden hour
+  dusk: { name: 'Dusk', pic: 'golden', az: 284, el: 1.2, sun: 0xff7a48, si: .4, zen: 0x24385f, hor: 0x94706c, glow: 0xd87a50, amb: 1.25, exp: 1.42, cloud: .45, night: .74, fog: .0005, pg: [.27, .3, .5], eg: .8, look: { con: 1.62, sat: 1.14, cool: 1.4, warm: .8, bloom: .06, key: .42 } },
+  blue: { name: 'Blue hour', pic: 'golden', az: 292, el: -4, sun: 0xff7a48, si: 0, zen: 0x101d40, hor: 0x46425c, glow: 0x7a4a48, amb: 1.4, exp: 1.6, cloud: .5, night: .93, fog: .00055, pg: [.11, .13, .26], eg: .62, look: { con: 1.55, sat: 1.15, cool: 1.1, warm: .5, bloom: .07, key: .34 } },
   night: { name: 'Night', az: 140, el: 38, sun: 0x8fa6d8, si: .3, zen: 0x080d1c, hor: 0x2b2b3a, glow: 0x4a4458, amb: .85, exp: 1.72, cloud: .5, night: 1, fog: .0007, pg: .075, eg: .42, look: { con: 1.74, sat: 1.1, cool: 1.1, warm: .1, bloom: .12, key: .18 } },
 };
 

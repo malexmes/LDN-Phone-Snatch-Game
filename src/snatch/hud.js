@@ -14,7 +14,7 @@ const MUSIC = { on: 'Music: on', own: 'Music: my own', off: 'Music: off' }, GFX 
 export class Hud {
   /** root: the game's #ui. on: what the buttons do: { wake, start(id), again, menu, free, pause, grab, hop, view, hold(key, down), fight(button), music(), quality(), time(), credits } */
   constructor(root, on) {
-    this.root = root; this.on = on; this.v = new THREE.Vector3(); this.steer = 0; this.last = {}; const L = this.el = el('div', 'sn', '', root);
+    this.root = root; this.on = on; this.v = new THREE.Vector3(); this.steer = 0; this.last = {}; const L = this.el = el('div', 'sn', '', root); this.veilEl = el('div', 'sn-veil', '', L);
     // ---- the run
     this.bar = el('div', 'sn-bar off', `<div class="sn-cash"><b>£0</b><span></span></div><div class="sn-clock"><b>5:00</b><span class="sn-fence">${ARROW}<em></em></span></div><div class="sn-heat"><div class="sn-pips">${'<i></i>'.repeat(5)}</div><em></em><span></span></div><button class="sn-pause" aria-label="Pause"><i></i><i></i></button>`, L);
     this.cashEl = this.bar.querySelector('.sn-cash b'); this.bagEl = this.bar.querySelector('.sn-cash span'); this.clockEl = this.bar.querySelector('.sn-clock b'); this.fenceEl = this.bar.querySelector('.sn-fence'); this.heatEl = this.bar.querySelector('.sn-heat'); this.bonusEl = this.heatEl.querySelector('em'); this.bar.querySelector('.sn-pause').onclick = () => on.pause();
@@ -39,6 +39,14 @@ export class Hud {
   }
   get touch() { return this.root.classList.contains('touch'); }
   text(e, s) { if (e.textContent !== s) e.textContent = s; }
+  /** The dark between two views of the city. */
+  veil(on) { this.veilEl.classList.toggle('on', !!on); }
+  /** The name of the sight behind the title. */
+  caption(v) { this.seen = v; const C = this.capEl; if (!C?.isConnected) return; C.classList.toggle('off', !v); if (!v) return; this.text(C.querySelector('b'), v.name); this.text(C.querySelector('p'), v.line); }
+  /** The title steps aside for the city, or comes back. */
+  tour(on) { const T = this.titleEl, was = T.classList.contains('touring'); T.classList.toggle('touring', on); if (on === was) return; const b = T.querySelector('.sn-box'); if (b) b.inert = on; T.querySelector(on ? '.sn-next' : '.sn-go')?.focus({ preventScroll: true }); }
+  /** Which light is chosen, on every row that offers it. */
+  light(k) { for (const b of this.titleEl.querySelectorAll('.sn-light button')) b.setAttribute('aria-checked', b.dataset.k === k); }
   // ---- the title
   /** s: what is saved: { patch, best, music, runs }. */
   title(on, s, opts = {}) {
@@ -48,8 +56,14 @@ export class Hud {
     for (const p of list) { const c = el('button', '', '', chips); c.textContent = p.name; c.dataset.id = p.id; c.setAttribute('role', 'radio'); c.onclick = () => pick(p); } pick(cur);
     const play = el('div', 'sn-play', '', box), who = el('div', 'sn-who', '<span>Ride as</span>', play); who.setAttribute('role', 'radiogroup'); who.setAttribute('aria-label', 'Who you ride as'); for (const r of RIDERS) { const c = el('button', '', '', who); c.textContent = r.name; c.setAttribute('role', 'radio'); c.setAttribute('aria-checked', r.id === (RIDERS.find(q => q.id === s.rider) || RIDERS[0]).id); c.onclick = () => { for (const o of who.querySelectorAll('button')) o.setAttribute('aria-checked', o === c); this.on.rider(r.id); }; }
     const go = el('button', 'sn-go', 'Start', play); go.onclick = () => { this.on.wake(); this.on.start(cur.id); };
+    if (opts.tour) { // on a computer: the light, and the city behind the words
+      const L = el('div', 'sn-light', '<span>Light</span>'); L.setAttribute('role', 'radiogroup'); L.setAttribute('aria-label', 'Time of day'); for (const [k, n] of opts.times) { const c = el('button', '', '', L); c.textContent = n; c.dataset.k = k; c.setAttribute('role', 'radio'); c.onclick = () => { this.on.wake(); this.on.time(k); this.light(k); }; }
+      const C = this.capEl = el('div', 'sn-cap off', '<div><b></b><p></p></div>', T), R = el('div', 'sn-steps', '', C), step = (c, t, label, f) => { const b = el('button', c, t, R); b.setAttribute('aria-label', label); b.onclick = () => { this.on.wake(); f(); }; return b; };
+      step('sn-prev', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>', 'The view before', () => this.on.step(-1)); step('sn-next', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>', 'The next view', () => this.on.step(1)); step('sn-see', 'See London', 'See London without the title', () => this.on.tour(true)); step('sn-here', 'Ride here', 'Ride here, in the free ride', () => this.on.rideHere()); step('sn-back', 'Back', 'Back to the title', () => this.on.tour(false));
+      T.append(L); T.onpointermove = e => { if (e.pointerType === 'mouse') this.on.point(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1); }; this.light(opts.time); T.classList.add('wide'); if (this.seen) this.caption(this.seen);
+    }
     const row = el('div', 'sn-row', '', box), btn = (t, f) => { const q = el('button', '', '', row); q.textContent = t; q.onclick = () => { this.on.wake(); f(q); }; return q; };
-    btn('How to play', () => this.how()); btn(MUSIC[s.music] || MUSIC.on, q => { q.textContent = MUSIC[this.on.music()]; }); btn(GFX[opts.quality] || GFX.auto, q => { q.textContent = GFX[this.on.quality()]; }); btn('Time of day', q => { q.textContent = this.on.time(); }); btn('Free ride', () => this.on.free()); btn('Credits', () => this.on.credits());
+    btn('How to play', () => this.how()); btn(MUSIC[s.music] || MUSIC.on, q => { q.textContent = MUSIC[this.on.music()]; }); btn(GFX[opts.quality] || GFX.auto, q => { q.textContent = GFX[this.on.quality()]; }); if (!opts.tour) btn('Time of day', q => { q.textContent = this.on.time(); }); btn('Free ride', () => this.on.free()); btn('Credits', () => this.on.credits());
     el('p', 'sn-small', FICTION, box); if (!s.runs && !s.seen) { s.seen = 1; this.how(); } go.focus({ preventScroll: true });
   }
   how() { const S = this.sheet; S.innerHTML = ''; const c = el('div', 'sn-box', '<h2>How to play</h2>', S), u = el('ol', '', '', c); for (const [b, t] of HOW) { const li = el('li', '', '', u); el('b', '', '', li).textContent = b; li.append(t); } el('p', 'sn-small', '', c).textContent = this.touch ? 'Slide a thumb anywhere to steer. The bike pedals by itself: Brake slows it, and held it rolls you back. Boost is a burst from the battery.' : 'Space or E snatches. W A S D or the arrow keys ride, Shift is a burst from the battery, X hops a kerb.'; const ul = el('ul', 'sn-tips', '', c); for (const t of TIPS) el('li', '', '', ul).textContent = t; const b = el('button', 'sn-go', 'Got it', c); b.onclick = () => S.classList.add('off'); S.classList.remove('off'); b.focus({ preventScroll: true }); }
@@ -69,9 +83,10 @@ export class Hud {
   /** L: the phones in sight, nearest first. Each gets a marker over its owner's head; a price only where it does not sit on a nearer one's. */
   marks(L, cam) {
     const P = this.pool, w = innerWidth, h = innerHeight, Z = this.zone(), said = []; while (P.length < L.length) { const e = el('i', 'sn-m', `${PHONE}<b></b>`, this.marksEl); e.style.display = 'none'; e.on = false; P.push(e); }
-    P.forEach((e, i) => { const m = L[i]; if (!m) { if (e.on) { e.on = false; e.style.display = 'none'; } return; } const v = this.v.set(m.x, m.y, m.z).project(cam); if (v.z > 1 || v.x < -1.1 || v.x > 1.1 || v.y < -1.1 || v.y > 1.2) { if (e.on) { e.on = false; e.style.display = 'none'; } return; }
+    const heads = []; P.forEach((e, i) => { const m = L[i]; if (!m) { if (e.on) { e.on = false; e.style.display = 'none'; } return; } const v = this.v.set(m.x, m.y, m.z).project(cam); if (v.z > 1 || v.x < -1.1 || v.x > 1.1 || v.y < -1.1 || v.y > 1.2) { if (e.on) { e.on = false; e.style.display = 'none'; } return; }
       const x = (v.x + 1) / 2 * w; let y = (1 - v.y) / 2 * h, bare = false; if (Z && !m.hit && x + 16 > Z.left && x - 16 < Z.right && y > Z.top && y - 52 < Z.bottom) { if (y < Z.bottom - 8) { if (e.on) { e.on = false; e.style.display = 'none'; } return; } bare = true; y = Math.max(y, Z.bottom + 31); } // a head behind the map goes unmarked; one just under it keeps its marker, lower and without a price
-      if (!e.on) { e.on = true; e.style.display = ''; } const c = `sn-m ${m.kind}${m.hit ? ' hit' : ''}${m.tracked ? ' tracked' : ''}`; if (e.className !== c) e.className = c; let t = m.worth && !bare ? money(m.worth) : ''; if (t) { if (said.some(q => Math.abs(q[0] - x) < 48 && Math.abs(q[1] - y) < 24)) t = ''; else said.push([x, y]); } if (e.lastChild.textContent !== t) e.lastChild.textContent = t; e.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-100%)`; });
+      const back = !m.hit && heads.some(q => Math.abs(q[0] - x) < 25 && Math.abs(q[1] - y) < 34); /* behind a nearer one: a dot says enough */ if (!back) heads.push([x, y]);
+      if (!e.on) { e.on = true; e.style.display = ''; } const c = `sn-m ${m.kind}${m.hit ? ' hit' : ''}${m.tracked ? ' tracked' : ''}${back ? ' back' : ''}`; if (e.className !== c) e.className = c; let t = m.worth && !bare && !back ? money(m.worth) : ''; if (t) { if (said.some(q => Math.abs(q[0] - x) < 48 && Math.abs(q[1] - y) < 24)) t = ''; else said.push([x, y]); } if (e.lastChild.textContent !== t) e.lastChild.textContent = t; e.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-100%)`; });
   }
   /** What is in reach: { name, worth, who, doing, kind } or null. Also lights the Snatch button. */
   card(o) { const E = this.cardEl, k = o ? o.name + o.kind + o.doing : ''; this.snatchEl.dataset.k = o ? o.kind : ''; if (k === this.last.card) return; this.last.card = k; E.classList.toggle('off', !o); if (!o) return; E.dataset.k = o.kind; E.firstChild.textContent = `${o.name} · ${money(o.worth)}`; E.lastChild.textContent = `${o.who}. ${o.doing}.${o.tracked ? ' Tracked.' : ''}`; }
