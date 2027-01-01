@@ -1,7 +1,12 @@
 // London Phone Snatcher: every number that shapes a run, in one place. Change these first when tuning.
 
-/** Seconds in a run. */
-export const RUN_SECONDS = 300;
+/** Seconds on the clock when a run starts. More is earned: by cashing in, by each new level and by jobs. */
+export const RUN_SECONDS = 180;
+export const MORE_TIME = {
+  phone: 2, // seconds for each phone cashed in
+  phonesMost: 24, // ... at most, for one visit
+  level: 12, // seconds for each new level
+};
 
 /** An arrest this early in a run costs the bag, not the run: nobody's go is over in less than three minutes. */
 export const LET_OFF = {
@@ -10,18 +15,19 @@ export const LET_OFF = {
 };
 
 /**
- * The level of a run, 1 to 5. Every phone taken raises it, and it never comes down: the street gets angrier and the police keener, from easy to very hard, and quickly.
- * Below, a pair of numbers [a, b] is what something is at level 1 and at level 5; each phone taken moves it a step from the first to the second.
+ * The level of a run, 1 to 10. Every phone taken raises it, and it never comes down: the street gets angrier and the police keener, from easy to very hard, and it goes on getting harder for as long as anybody lasts.
+ * Below, a pair of numbers [a, b] is what something is at level 1 and at level 10; each phone taken moves it a step from the first to the second.
  */
 export const LEVEL = {
-  phones: 11, // phones taken at which it is as hard as it gets
-  at: [0, 2, 5, 8, 11], // phones taken at which levels 1 to 5 begin
+  phones: 48, // phones taken at which it is as hard as it gets
+  bend: .8, // under 1: the first phones make more of a difference than the last
+  at: [0, 3, 6, 10, 15, 20, 26, 33, 40, 48], // phones taken at which levels 1 to 10 begin
 };
 /** How far along a run is, 0 (easy) to 1 (very hard), for so many phones taken. */
-export const hardness = taken => Math.min(1, Math.max(0, taken) / LEVEL.phones);
-/** The level, 1 to 5, for so many phones taken. */
+export const hardness = taken => Math.min(1, Math.max(0, taken) / LEVEL.phones) ** LEVEL.bend;
+/** The level, 1 to 10, for so many phones taken. */
 export const level = taken => LEVEL.at.filter(n => taken >= n).length;
-/** What a pair [at level 1, at level 5] comes to, k of the way along. */
+/** What a pair [at level 1, at level 10] comes to, k of the way along. */
 export const at = (pair, k) => pair[0] + (pair[1] - pair[0]) * k;
 
 /** Reaching for a phone. Metres are measured from the saddle. */
@@ -34,23 +40,53 @@ export const REACH = {
   whiff: .8, // seconds lost after grabbing at nothing
 };
 
+/** The hand that goes out by itself when a phone is close. Pairs are [level 1, level 10]: the line has to be closer as it goes on. Pressing Snatch still reaches further. */
+export const AUTO = {
+  side: [1.95, 1.15], // metres to either side
+  ahead: .8, // metres ahead of the saddle at which the hand goes out, standing still
+  lead: .09, // ... and for each m/s
+  from: 1.2, // m/s: not while standing about
+  cooldown: .32, // seconds between grabs
+  again: 6, // seconds before the same person is tried again
+  whiff: .2, // a grab at nothing costs less when the next one comes by itself
+};
+
+/** So many grabs in a row, and for a while everything goes right. */
+export const FRENZY = {
+  every: 5, // grabs in a row
+  seconds: 8,
+  pays: 2, // times what a phone is worth
+  reach: 1.45, // times the reach of the hand
+};
+
+/** The job on offer during a run (goals.js). */
+export const GOAL = {
+  cash: 100, // pounds for the first
+  more: 75, // ... and this much more for each after it
+  seconds: 10, // on the clock
+  patience: 50, // seconds before another is offered instead
+  rest: 3, // seconds between two
+};
+
 /** What a phone pays, on top of the handset's own worth. */
 export const PAY = {
   speed: .5, // up to this much extra for a pass at full sprint
   topSpeed: 15, // m/s that counts as full sprint
   combo: .25, // extra for each clean grab in a row
   comboMost: 8, // the chain stops growing here
-  comboSeconds: 9, // a chain breaks after this long without a grab
+  comboSeconds: [9, 5.5], // a chain breaks after this long without a grab, [level 1, level 10]
+  level: .12, // extra for each level of the run above the first: harder, and worth more
   unbanked: .5, // share of the bag that still counts when the clock runs out
   heat: .2, // extra on the next phone for each whole level of heat: the more wanted, the more it pays
 };
 
-/** How likely a grab works when the owner has seen the bike coming and does not make a struggle of it. */
-export const ALERT_ODDS = .45;
+/** How likely a grab works when the owner has seen the bike coming and does not make a struggle of it, [level 1, level 10]. */
+export const ALERT_ODDS = [.7, .3];
 
-/** The struggle: on some grabs the owner holds on, and it is a tug of war for a moment (struggle.js). Pairs are [level 1, level 5]. */
+/** The struggle: on some grabs the owner holds on, and it is a tug of war for a moment (struggle.js). Pairs are [level 1, level 10]. */
 export const STRUGGLE = {
-  odds: { up: [.5, .95], down: [.08, .6], call: [.12, .7] }, // how often an owner holds on, by what they were doing. Somebody on a bench never does.
+  gap: [10, 4], // seconds of peace after one before the next
+  odds: { up: [.3, .9], down: [.04, .5], call: [.07, .6] }, // how often an owner holds on, by what they were doing. Somebody on a bench never does.
   taps: { down: [5, 10], up: [6, 11] }, // the tapping kind: taps of Pull needed, from somebody with their head down and from somebody looking. Eleven in two seconds is about as fast as a thumb goes.
   seconds: [2.6, 2.1], // ... and how long there is for them
   zone: { down: [.3, .18], up: [.22, .14] }, // the timing kind: how much of the bar is green
@@ -63,7 +99,7 @@ export const STRUGGLE = {
   bonus: .25, // extra for a phone won this way
 };
 
-/** The fight, when a struggle is lost to somebody who will have one. Pairs are [level 1, level 5]: the more phones taken, the more they throw, the faster, and the more it costs. */
+/** The fight, when a struggle is lost to somebody who will have one. Pairs are [level 1, level 10]: the more phones taken, the more they throw, the faster, and the more it costs. */
 export const FIGHT = {
   never: /^(old_|teen|mum|dad)/, // who never fights, by their name in the cast (src/people/cast.js). Nor does anybody with a pram or on a bench.
   swings: [2, 5], // the most they throw before they have had enough
@@ -89,8 +125,8 @@ export const FIGHT = {
 
 /** Heat: 0 nobody cares, 5 every unit in the borough. */
 export const HEAT = {
-  clean: .25, // a grab nobody saw coming
-  rough: .5, // a grab from somebody who was looking
+  clean: .14, // a grab nobody saw coming
+  rough: .32, // a grab from somebody who was looking
   held: .4, // tried, and they kept hold of it
   witness: .05, // for each person near who was looking up, at most `witnesses` of them
   witnesses: 4,
@@ -98,10 +134,10 @@ export const HEAT = {
   knock: .2, // rode into somebody
   knockEvery: 1.2, // seconds: a pile-up counts once
   patrol: .9, // passed a police car while carrying
-  patrolRange: [26, 60], // metres at which a patrol car notices the bag, [level 1, level 5]
-  seen: [1, 1.8], // times the heat every crime adds, [level 1, level 5]: the more phones taken, the more is seen
-  floor: [0, 1.6], // heat is never below this, [level 1, level 5]
-  slower: [1, 3], // times slower heat cools, [level 1, level 5]
+  patrolRange: [26, 60], // metres at which a patrol car notices the bag, [level 1, level 10]
+  seen: [1, 1.8], // times the heat every crime adds, [level 1, level 10]: the more phones taken, the more is seen
+  floor: [0, 1.6], // heat is never below this, [level 1, level 10]
+  slower: [1, 3], // times slower heat cools, [level 1, level 10]
   tracked: .035, // per second while a tracked phone is in the bag
   trackedFloor: 1.4, // heat cannot fall below this while it is there
   grace: 5, // seconds after the last crime before heat begins to fall
@@ -120,7 +156,7 @@ export const POLICE = {
   near: [15, 15, 15, 17, 19, 21], // metres: inside this the collar starts closing
   quick: [1, 1, 1, 1.1, 1.22, 1.35], // times faster the collar closes
   spawnNear: [75, 75, 75, 70, 65, 60], // metres: never appear closer than this
-  // on top of that, by the level of the run, [level 1, level 5]: every phone taken makes them keener
+  // on top of that, by the level of the run, [level 1, level 10]: every phone taken makes them keener
   faster: [0, 1.3], // m/s added to their speed
   wider: [0, 6], // metres added to `near`
   keener: [1, 1.5], // times faster again the collar closes
@@ -144,11 +180,11 @@ export const SPOTTER = {
   shoutRange: 26, // everybody this near him looks up when he shouts
   shoutEvery: 4.5, // seconds between shouts
   filmRange: 16, // metres: inside this the camera has the rider's face
-  filmSeconds: [2.6, 1.5], // ... and after this long in all, the clip goes up, [level 1, level 5]
+  filmSeconds: [2.6, 1.5], // ... and after this long in all, the clip goes up, [level 1, level 10]
   heat: 1.2, // levels of heat the clip is worth
   loseRange: 80, // shaken off: this far away
   loseSeconds: 6, // ... for this long
-  rest: [24, 10], // seconds before another one turns up, [level 1, level 5]
+  rest: [24, 10], // seconds before another one turns up, [level 1, level 10]
 };
 
 /** Cashing in. */

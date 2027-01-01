@@ -47,14 +47,21 @@ export const SQUARE = ['Right. Off the bike.', 'Come here, you!', 'You picked th
 export const TAUNTS = ['And stay down!', 'I’ll have that back.', 'Finders keepers.', 'Tell your mates!'];
 /** The struggle and the fight, on the glass: the prompt, and what is written on the buttons. */
 export const QTE = { tug: 'Tug of war', mash: 'Tap Pull!', time: 'Pull on green', pull: 'Pull', fight: 'Fight', up: 'Get up!', ready: 'Here it comes', left: 'Dodge left', right: 'Dodge right', block: 'Block!', now: 'Shove!', shove: 'Shove', dodge: 'Dodge', guard: 'Block', again: 'That landed', more: 'Again!', free: 'Broke free', down: 'Down you go', level: 'Level', hits: 'Hits taken', row: 'In a row' };
-/** The level, 1 to 5, said as it rises. Every phone taken raises it: the street fights back harder and the police see more and drive faster. */
+/** The level, 1 to 10, said as it rises. Every phone taken raises it: the street fights back harder and the police see more and drive faster. */
 export const LEVELS = [
   ['Level 1', 'Easy pickings.'],
-  ['Level 2: word is out', 'They hold on harder. The police look twice.'],
-  ['Level 3: the street is angry', 'More of them fight, and faster. More is seen.'],
-  ['Level 4: furious', 'They swing in twos. Police cars are quicker.'],
-  ['Level 5: very hard', 'Everybody fights. Everybody is after you.'],
+  ['Level 2: word is out', 'They hold on harder. Phones pay more.'],
+  ['Level 3: eyes up', 'Ride closer. More of them are looking.'],
+  ['Level 4: the street is angry', 'More of them fight, and faster.'],
+  ['Level 5: known face', 'Chains break sooner. The police look twice.'],
+  ['Level 6: furious', 'More swings, and less time to answer them.'],
+  ['Level 7: dragnet', 'Police cars are quicker and come closer.'],
+  ['Level 8: no friends', 'Hardly anybody lets go.'],
+  ['Level 9: front page', 'Everybody fights.'],
+  ['Level 10: legend', 'As hard as it gets. Everybody is after you.'],
 ];
+/** Said at so many grabs in a row. */
+export const STREAKS = { 3: 'Hat-trick', 5: 'Frenzy!', 8: 'On a roll', 10: 'Frenzy! Unstoppable', 15: 'Frenzy! Untouchable', 20: 'Frenzy! Legendary' };
 /** Shouted by the spotter, the courier with a camera on his helmet. An invented character: no real person is meant. */
 export const SPOTTED = ['Thief on a hire bike!', 'Phones away, everyone!', 'Hold on to your phones!', 'That one, on the bike!', 'Mind your phones!', 'Smile, you’re on camera!'];
 
@@ -78,7 +85,7 @@ export const SAY = {
   backed: ['They backed off', 'Back on the bike.'],
   nothing: 'There was nothing to take.',
   level: (n, bonus) => `Level ${n}${bonus ? ` · +${bonus}%` : ''}`,
-  reached: n => `You reached level ${n} of 5.`,
+  reached: n => `You reached level ${n} of 10.`,
   whiff: 'Nothing there',
   knock: 'That was a person',
   tracked: ['Tracked phone', 'It is telling its owner where you are. Cash it in.'],
@@ -99,6 +106,8 @@ export const SAY = {
   spillEmpty: ['You came off', ''],
   collar: 'Police on you',
   last: 'Thirty seconds',
+  job: 'Job done',
+  time: n => `+${n} s`,
 };
 
 /** How a run ends. */
@@ -109,20 +118,21 @@ export const ENDS = {
 
 /** Banked pounds needed for each rank, lowest first. */
 export const RANKS = [
-  [0, 'Window shopper'], [300, 'Chancer'], [1200, 'Light-fingered'], [3000, 'Known to police'], [6000, 'Menace of the kerb'], [10000, 'Scourge of the borough'], [16000, 'The one in the papers'], [26000, 'Public enemy'], [40000, 'Legend of the kerb'],
+  [0, 'Window shopper'], [300, 'Chancer'], [1200, 'Light-fingered'], [3000, 'Known to police'], [6000, 'Menace of the kerb'], [10000, 'Scourge of the borough'], [16000, 'The one in the papers'], [26000, 'Public enemy'], [40000, 'Legend of the kerb'], [65000, 'Folk devil'], [100000, 'The reason for the signs'],
 ];
 
 export const HOW = [
-  ['Ride close', 'Pass within arm’s reach of anybody holding a phone.'],
+  ['Ride close', 'Pass right beside anybody holding a phone and the hand goes out by itself. Space, or Snatch, reaches further.'],
   ['Wait for green', 'A green marker means their head is down. Amber means they are looking: expect a struggle.'],
   ['Win the struggle', 'Some owners hold on. Hammer Pull, or pull when the needle is on green. Lose, and they may pull you off the bike: dodge or block, then shove. Take two and you are the one who is robbed.'],
   ['Cash it in', 'Phones in the bag are worth nothing until you reach a fence, the green beam. Roll in slowly.'],
   ['Watch the heat', 'Every grab raises it. Each bar adds 20% to the next phone, and makes the police faster and quicker to nick you. They keep to the road: you do not have to.'],
-  ['Mind the level', 'Every phone you take raises the level, from 1 to 5, and it never comes down. Owners hold on more often and harder, more of them fight, and they swing faster and in twos and threes. The police see more, forget less and drive faster.'],
+  ['Keep the chain', 'Grabs in a row pay more each time, and five start a frenzy. Jobs, new levels and cashing in add time.'],
+  ['Mind the level', 'Every phone you take raises the level, from 1 to 10, and it never comes down. Owners hold on more often and harder, more of them fight, and they swing faster and in twos and threes. The police see more, forget less and drive faster.'],
 ];
 
 export const TIPS = [
-  'Faster passes pay more.', 'Heat pays: every bar adds 20% to the next phone.', 'A phone won in a struggle pays a quarter more.', 'Pensioners, children and parents never fight. They do hold on.', 'Lose a fight and the whole bag goes, with a share of your cash: half of it at level 5.', 'The level rises with every phone and never falls. Cash in often: a lost fight takes the bag.', 'Grabs in a row build a chain. A fumble breaks it.', 'A work phone is tracked: heat climbs until you sell it.', 'Come off the bike and you drop your best phone.', 'Ringing the bell makes people look up. Do not ring the bell.',
+  'Faster passes pay more.', 'Five in a row starts a frenzy: double pay, a longer reach and a full battery.', 'Cashing in, new levels and jobs all put time back on the clock.', 'Brake into a corner to slide round it.', 'Keep clear of amber markers to keep a chain going.', 'Heat pays: every bar adds 20% to the next phone.', 'A phone won in a struggle pays a quarter more.', 'Pensioners, children and parents never fight. They do hold on.', 'Lose a fight and the whole bag goes, with a share of your cash: half of it at level 10.', 'The level rises with every phone and never falls. Cash in often: a lost fight takes the bag.', 'Grabs in a row build a chain. A fumble breaks it.', 'A work phone is tracked: heat climbs until you sell it.', 'Come off the bike and you drop your best phone.', 'Ringing the bell makes people look up. Do not ring the bell.',
   'Parks, alleys and the wrong way down a one-way street all lose a police car.', 'The fence will not open the door with a siren outside.', 'What is still in the bag at the end counts for half.',
 ];
 

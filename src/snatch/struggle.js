@@ -40,7 +40,7 @@ export class Struggle {
   }
   /** A button: 'pull' (which is also the shove), 'left', 'right' or 'block'. */
   press(k) {
-    const on = this.on; if (!on || this.t < .14) return; // a thumb still coming down from the grab is not an answer
+    const on = this.on; if (!on || this.t < (this.c?.auto && on === 'tug' ? .4 : .14)) return; // a thumb still coming down from the grab is not an answer
     if (on === 'tug' && k === 'pull') { if (this.kind === 'mash') { this.tell.tap(++this.taps / this.need); if (this.taps >= this.need) this.win(); } else Math.abs(this.needle - this.mid) <= this.zone / 2 ? this.win() : this.lose(); }
     else if (on === 'swing' && DIRS.includes(k)) k === this.want ? this.parry(k) : this.struck();
     else if (on === 'open' && k === 'pull') this.shove();

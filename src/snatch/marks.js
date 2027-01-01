@@ -27,12 +27,12 @@ export const who = p => WHO[p.id] || 'Londoner';
 /** Where a mark stands, seen from the saddle: f metres ahead, s metres to the right. */
 function seen(p, B, fwd) { const rx = p.x - B.x, rz = p.z - B.z; return { f: rx * fwd[0] + rz * fwd[1], s: rx * -fwd[1] + rz * fwd[0] }; }
 
-/** The mark an arm would reach now, or null. B: the bike's place, fwd: the way it points, v: its speed. */
-export function inReach(people, B, fwd, v) {
-  const ahead = REACH.ahead + Math.abs(v) * REACH.lead; let best = null, bs = 1e9;
+/** The mark an arm would reach now, or null. B: the bike's place, fwd: the way it points, v: its speed. side, ahead: how far the hand goes, if not as far as it can. but: who is left out. */
+export function inReach(people, B, fwd, v, { side = REACH.side, ahead = REACH.ahead + Math.abs(v) * REACH.lead, but } = {}) {
+  let best = null, bs = 1e9;
   for (const p of people.p) {
-    if (Math.abs(p.x - B.x) > 9 || Math.abs(p.z - B.z) > 9 || !holds(p)) continue;
-    const { f, s } = seen(p, B, fwd); if (f < -REACH.back || f > ahead || Math.abs(s) > REACH.side) continue;
+    if (Math.abs(p.x - B.x) > 9 || Math.abs(p.z - B.z) > 9 || !holds(p) || but?.(p)) continue;
+    const { f, s } = seen(p, B, fwd); if (f < -REACH.back || f > ahead || Math.abs(s) > side) continue;
     const score = Math.abs(s) + Math.max(0, f) * .3; if (score < bs) { bs = score; best = { p, f, s }; } // the nearest to the hand
   }
   return best;

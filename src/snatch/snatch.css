@@ -64,6 +64,7 @@
 .sn-track { position: absolute; width: 150px; height: 46px; margin: -23px 0 0 -75px; border-radius: 23px; background: #0d0f1270; border: 2px solid #ffffff59; opacity: 0; transition: opacity .15s; pointer-events: none } .sn-track.on { opacity: 1 }
 .sn-track i { position: absolute; left: 50%; top: 50%; width: 38px; height: 38px; margin: -19px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px #0008 }
 .sn-b { position: absolute; pointer-events: auto; touch-action: none; border-radius: 50%; background: #0d0f12b8; border: 2px solid #ffffff47; color: #fff; font: 700 14px/1 'Archivo Narrow', sans-serif; text-transform: uppercase; letter-spacing: .05em; transition: transform .08s, background .12s }
+.sn-b * { pointer-events: none; touch-action: none } /* or the browser takes a thumb that moves on the word for a scroll, and lets go of the button */
 .sn-b.down { transform: scale(.92); background: #0d0f12f0 }
 .sn-snatch { right: calc(16px + var(--pr)); bottom: calc(22px + var(--pb)); width: 106px; height: 106px; font-size: 20px; border-width: 3px; background: #191c21de }
 .sn-snatch[data-k=down] { background: var(--go); color: #10140a; border-color: #fff; box-shadow: 0 0 0 7px #b9ff3b47 } .sn-snatch[data-k=up] { background: var(--risk); color: #1a1205; border-color: #fff }
@@ -192,3 +193,23 @@
 @media (prefers-reduced-motion: reduce) { .wide .sn-box, .sn > .sn-veil { transition: none } }
 /* the menu lies over the street, and so over what marks it */
 #ui:has(.panel:not(.off)) .sn-m { visibility: hidden }
+
+/* ---- what keeps a run going: the chain's clock, a frenzy, the job on offer and time won back */
+.sn-chain::after { content: ''; display: block; height: 4px; margin-top: 4px; border-radius: 2px; background: #10140a; transform-origin: left; transform: scaleX(var(--l, 1)) }
+.sn.frenzy .sn-chain { background: #ff4fa3; color: #fff; box-shadow: 0 0 0 5px #ff4fa344 } .sn.frenzy .sn-chain::after { background: #fff }
+.sn.frenzy::before { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 70px 4px #ff4fa35c } #ui:has(.panel:not(.off)) .sn.frenzy::before { display: none }
+.sn-pop.streak { color: #ff7dbb; font-size: 44px }
+.sn-goal { position: absolute; left: calc(12px + var(--pl)); top: calc(126px + var(--pt)); max-width: 210px; padding: 7px 11px 9px; border-radius: 10px; background: #0d1019eb; overflow: hidden }
+.sn-goal b { display: block; font: 700 15px/1.15 'Archivo Narrow', sans-serif } .sn-goal span { display: block; margin-top: 2px; font-size: 13px; line-height: 1.2; opacity: .9 }
+.sn-goal::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: var(--go); transform-origin: left; transform: scaleX(var(--k, 0)); transition: transform .25s }
+.sn-clock { position: relative } .sn-more { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); font: 700 22px/1 'Archivo Narrow', sans-serif; font-style: normal; color: var(--go); text-shadow: var(--lit); white-space: nowrap; animation: sn-won 1.5s ease-out both }
+@keyframes sn-won { 0% { opacity: 0; transform: translate(-50%, 12px) } 20%, 70% { opacity: 1; transform: translate(-50%, 4px) } 100% { opacity: 0; transform: translate(-50%, -8px) } }
+/* the slider waits where a left thumb rests, and comes to the thumb when it lands */
+.sn-track { left: calc(98px + var(--pl)); bottom: calc(74px + var(--pb)); opacity: .55 } .sn-track::before, .sn-track::after { position: absolute; top: 50%; transform: translateY(-54%); font-size: 24px; line-height: 1; opacity: .7 } .sn-track::before { content: '\2039'; left: 12px } .sn-track::after { content: '\203A'; right: 12px } .sn-track.on i { background: var(--go) }
+.sn.fighting .sn-goal, .sn.fighting .sn-track { display: none }
+@media (min-width: 1000px) and (min-height: 600px) { .sn-chain { top: 94px } .sn-goal { left: 24px; top: 150px; max-width: 270px; padding: 10px 14px 12px } .sn-goal b { font-size: 18px } .sn-goal span { font-size: 15px } .sn-more { font-size: 28px } }
+@media (max-height: 480px) { .sn-goal { top: calc(104px + var(--pt)) } }
+@media (prefers-reduced-motion: reduce) { .sn-more { animation-timing-function: step-end } .sn-goal::after { transition: none } }
+/* under the thumbs the map is at the top left: the job goes beside it */
+#ui.snatch.touch .sn-goal { left: calc(104px + var(--pl)); top: calc(92px + var(--pt)); max-width: 150px; padding: 5px 9px 7px } #ui.snatch.touch .sn-goal b { font-size: 14px } #ui.snatch.touch .sn-goal span { font-size: 12px } #ui.snatch.touch .sn-chain { top: calc(86px + var(--pt)) }
+@media (max-height: 520px) { #ui.snatch.touch .sn-goal { left: calc(92px + var(--pl)); top: calc(74px + var(--pt)); max-width: 210px } }

@@ -4,7 +4,7 @@
 
 **Play it now: https://malexmes.github.io/LDN-Phone-Snatch-Game/**
 
-A five-minute arcade game in a 3D London, played in the browser and made for phones. You ride a hire bike past people who are busy with their phones, take what you can carry and get it to a fence before the police get to you.
+An arcade game in a 3D London, played in the browser and made for phones. You ride a hire bike past people who are busy with their phones, take what you can carry and get it to a fence before the police get to you.
 
 **How could it be better? [Tell me here](https://github.com/malexmes/LDN-Phone-Snatch-Game/issues/new?template=feedback.yml).** It takes a minute. You need a free GitHub account.
 
@@ -21,7 +21,7 @@ It is a work of fiction and a satire. Taking a phone from somebody's hand is a c
 | Inspired by | [Boris Snatches](https://boris-snatches.pages.dev/) by [kreb](https://x.com/kreb_ai), another game built on Boris Bikes ([its source](https://github.com/k-r-e-b/uk-phone-snatcher)). None of its code, pictures, words or music is used here |
 | Licence | [MIT](LICENSE), the same licence as Boris Bikes. Fork it, change it and publish your own |
 | Plays on | Any recent phone or computer browser. No install, no account, nothing to pay |
-| A run | Five minutes, one player |
+| A run | Three minutes on the clock and more to be earned, one player |
 | Where | Central London, East London and the north-west: start in the West End, on the South Bank, in St John's Wood, Primrose Hill, Swiss Cottage or Hampstead. On a computer more of the map loads as you ride. On a phone the game builds the patch you choose, about 800 metres across, and choosing another patch loads that one |
 | Made with | JavaScript, [three.js](https://threejs.org), Jolt Physics and Vite. No server is needed to host it |
 | Feedback | [Say what you think](../../issues/new/choose): what was fun, what was unfair, what broke |
@@ -31,44 +31,49 @@ It is a work of fiction and a satire. Taking a phone from somebody's hand is a c
 
 | You do | What happens |
 |---|---|
-| Ride within arm's reach of somebody holding a phone | A marker lights over them: green if their head is down, amber if they are looking |
-| Press Snatch | Green usually comes away clean. Amber usually means a struggle |
+| Ride up to somebody holding a phone | A marker lights over them: green if their head is down, amber if they are looking |
+| Pass right beside them | The hand goes out by itself. Green usually comes away clean. Amber may mean a struggle. Press Snatch to reach further, or turn the automatic hand off in the pause menu |
 | Win the struggle | The owner holds on. Tap Pull fast, or press it when the needle is on green. Win and the phone is worth a quarter more |
 | Lose the struggle | Most people just keep the phone. Somebody who can look after themselves pulls you off the bike and squares up |
 | Fight your way out | Dodge left, block or dodge right as each one comes, then shove. Take two and you are down, and it is you who is robbed |
-| Go faster and chain grabs | Each phone is worth more |
-| Reach a fence, the green beam, and roll in slowly | The bag turns into money. Nothing counts until then |
+| Go faster and chain grabs | Each phone is worth more. Every fifth in a row starts a frenzy: 8 seconds of double pay, a longer reach and a full battery |
+| Do the job on offer | A small goal under the cash, such as a chain of 4. It pays cash and puts 10 seconds on the clock, and the next one asks for more |
+| Brake into a corner | The back wheel slides and the bike turns tighter |
+| Reach a fence, the green beam, and roll in slowly | The bag turns into money, and each phone puts 2 seconds on the clock. Nothing counts until then |
 | Get noticed | Heat rises. First a courier with a helmet camera turns up, shouts so that the street looks up and films you. Then the police come |
 | Carry on with the heat up | Each bar of heat adds 20% to the next phone, and makes the police faster and quicker to nick you |
-| Take another phone | The level goes up, from 1 to 5, and never comes down. Everything above gets harder |
+| Take another phone | The level goes up, from 1 to 10, and never comes down. Everything above gets harder |
 | Let a police car stay close | The collar closes. In the first three minutes they keep the bag and let you go. After that the run ends. What you had already cashed in is yours either way |
 
 Cars keep to the road. A bike does not have to: parks, alleys and the wrong way down a one-way street all lose a pursuer.
 
 ### It gets harder with every phone
 
-The level runs from 1 to 5 and is set by the phones taken in the run. It reaches 5 at the eleventh phone. Cashing in does not bring it down.
+Every single phone makes the next one a little harder. The level runs from 1 to 10 and is set by the phones taken in the run. It reaches 10 at the 48th phone. Cashing in does not bring it down. Each level also adds 12% to what a phone is worth and 12 seconds to the clock.
 
-| | Level 1 (no phones yet) | Level 3 (5 phones) | Level 5 (11 phones) |
+| | Level 1 (no phones yet) | Level 5 (15 phones) | Level 10 (48 phones) |
 |---|---|---|---|
-| An owner with their head down holds on | 8% of the time | 32% | 60% |
-| An owner who is looking holds on | 50% | 70% | 95% |
+| How close the bike has to pass for the hand to go out by itself | 1.95 m | 1.6 m | 1.15 m |
+| A chain breaks after | 9 s | 7.6 s | 5.5 s |
+| An owner with their head down holds on | 4% of the time | 22% | 50% |
+| An owner who is looking holds on | 30% | 54% | 90% |
+| Peace after one struggle before the next | 10 s | 7.6 s | 4 s |
 | Taps of Pull to win, and the time for them | 5 to 6 in 2.6 s | 7 to 8 in 2.4 s | 10 to 11 in 2.1 s |
 | Green part of the timing bar | 30% | 25% | 18% |
-| A lost struggle becomes a fight (with somebody who will have one) | 35% | 65% | Always |
+| A lost struggle becomes a fight (with somebody who will have one) | 35% | 61% | Always |
 | What they throw in a fight | 2, with 1.35 s to answer the first | 3, with 1.1 s | 5, with 0.7 s |
 | Dodges or blocks in a row before you can shove | 1 | 2 | 3 |
 | One that lands costs | Your best phone | Your best phone | Your 2 best phones |
-| Floored: the bag goes, and this share of your cash | 20% | 34% | 50% |
+| Floored: the bag goes, and this share of your cash | 20% | 32% | 50% |
 | Heat added by every crime | As listed | A third more | 80% more |
-| Heat never falls below | 0 | 0.7 bars | 1.6 bars |
-| A patrol car notices a full bag from | 26 m | 41 m | 60 m |
-| Police cars, on top of what heat gives them | Nothing | 0.6 m/s faster, collar a third quicker | 1.3 m/s faster, collar 65% quicker, one more car |
-| The courier needs to film you for | 2.6 s | 2.1 s | 1.5 s |
+| Heat never falls below | 0 | 0.6 bars | 1.6 bars |
+| A patrol car notices a full bag from | 26 m | 39 m | 60 m |
+| Police cars, on top of what heat gives them | Nothing | 0.5 m/s faster, collar a fifth quicker | 1.3 m/s faster, collar 50% quicker, one more car |
+| The courier needs to film you for | 2.6 s | 2.2 s | 1.5 s |
 
 Pensioners, children, parents, anybody with a pram and anybody on a bench never fight. The rider only ever dodges, blocks and shoves. It is slapstick: nobody is hurt.
 
-Every one of these numbers is a pair in `src/snatch/rules.js`, written `[at level 1, at level 5]`. Change `LEVEL.phones` to make the climb slower or faster.
+Every one of these numbers is a pair in `src/snatch/rules.js`, written `[at level 1, at level 10]`. Change `LEVEL.phones` to make the climb slower or faster.
 
 ### London behind the title, on a computer
 
@@ -104,7 +109,7 @@ npm run dev
 
 Then open http://localhost:5199. It needs Node 22.12 or newer. `npm run build` writes the finished site to `dist/`.
 
-On a phone the bike pedals by itself. Slide a thumb anywhere to steer and use the buttons on the right: Snatch, Boost, Brake and Hop. On a keyboard `W` pedals, `A` and `D` steer, `S` brakes, `Shift` boosts and `Space` or `E` snatches.
+Snatching is automatic when you pass close by. On a phone the bike pedals by itself. Slide a thumb anywhere to steer and use the buttons on the right: Snatch to reach further, Boost, Brake and Hop. A thumb can slide between Boost and Brake. On a keyboard `W` pedals, `A` and `D` steer, `S` brakes, `Shift` boosts and `Space` or `E` reaches further. Brake while steering to slide round a corner.
 
 Add `?ride` to the address for the plain city without the phone game: a free ride with docks, deliveries and sights. The title screen has the same under Free ride.
 

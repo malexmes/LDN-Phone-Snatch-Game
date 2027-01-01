@@ -6,6 +6,9 @@ export class Sfx {
   hiss(len, v, f, at = 0, type = 'bandpass') { if (!this.ok) return; const c = this.sound.c, t = c.currentTime + at; this.n ||= (() => { const b = c.createBuffer(1, c.sampleRate / 2, c.sampleRate), d = b.getChannelData(0); let s = 4321; for (let i = 0; i < d.length; i++) { s = (s * 16807) % 2147483647; d[i] = s / 1073741823.5 - 1; } return b; })(); const n = c.createBufferSource(), q = c.createBiquadFilter(), g = c.createGain(); n.buffer = this.n; q.type = type; q.frequency.setValueAtTime(f, t); q.frequency.exponentialRampToValueAtTime(f * 2.4, t + len); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + len); n.connect(q).connect(g).connect(this.sound.m.ui); n.start(t, 0, len + .05); }
   /** A hand closes on a phone; `chain` grabs in a row lift the note. */
   grab(chain = 0) { const k = 2 ** (Math.min(chain, 8) / 12); this.hiss(.09, .09, 1800); this.tone(520 * k, 1560 * k, .09, .07, 'triangle'); this.tone(1318 * k, 1318 * k, .22, .05, 'sine', .07); this.tone(1976 * k, 1976 * k, .3, .045, 'sine', .13); }
+  /** Five in a row, and a job done. */
+  frenzy() { [659, 880, 1109, 1319, 1760].forEach((f, i) => this.tone(f, f * 1.01, .2, .06, 'sawtooth', i * .055)); this.hiss(.5, .05, 3000, .1, 'highpass'); }
+  job() { [880, 1175, 1480].forEach((f, i) => this.tone(f, f, .28, .055, 'triangle', i * .09)); }
   kept() { this.tone(210, 120, .2, .09, 'sawtooth'); this.tone(160, 90, .22, .07, 'square', .05); }
   whiff() { this.hiss(.16, .06, 700); }
   knock() { this.tone(140, 60, .2, .12, 'triangle'); }
