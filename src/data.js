@@ -73,6 +73,8 @@ export const hash = (a, b = 0) => { let h = (a * 374761393 + b * 668265263) | 0;
 export const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
+/** damp() after something that itself moves, from b0 to b in this step. The distance kept is then the same however long the frames are, so an uneven frame rate does not shake a camera that follows. */
+export const trail = (a, b0, b, k, dt) => { if (!(dt > 0)) return a; const lag = (b - b0) / (k * dt); return b - lag + (a - b0 + lag) * Math.exp(-k * dt); };
 export const angleTo = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
 
 const LAT0 = 51.5080, LON0 = -0.1281;

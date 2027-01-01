@@ -1,7 +1,7 @@
 // How the ride feels: weight, wobble, the road coming up through the frame, a steady head, and the camera that follows behind.
 // None of this changes where the bike goes: src/bike.js decides speed and path, this decides how it looks and sits.
 import * as THREE from 'three';
-import { LOOK } from './light/finish.js'; import { clamp, damp, lerp, hash, angleTo, U } from './data.js';
+import { LOOK } from './light/finish.js'; import { clamp, damp, trail, lerp, hash, angleTo, U } from './data.js';
 export const quiet = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 /** What is under a wheel: how much it shakes the frame (m), how rough it is to the ear (0..1), and how long its bumps are (m). */
 export const GROUND = { asphalt: [.0011, .16, .55], trench: [.0024, .34, .4], iron: [.0014, .3, .3], paving: [.0021, .4, .6], setts: [.0062, 1, .13], gravel: [.0036, .7, .2], grass: [.0068, .5, .7] };
@@ -31,7 +31,7 @@ export class Feel {
     // front and back wheel can stand on different levels: up a kerb the nose goes first
     const hf = S.height(B.pos.x + fx * .56, B.pos.z + fz * .56), hr = S.height(B.pos.x - fx * .55, B.pos.z - fz * .55); this.tilt = damp(this.tilt, up ? 0 : Math.atan((hf - hr) / 1.11), 26, dt); this.lift = damp(this.lift, up ? 0 : (hf + hr) / 2 - B.y, 26, dt);
     // weight: the bike swings into the lean and settles, rather than being set to an angle
-    B.lean = spring(this.lean, up ? this.lean[0] : clamp(Math.atan(B.v * rate / 9.81), -.62, .62), 8.5, .78, dt); this.into = damp(this.into, clamp(rate * .2, -.24, .24) * clamp(v / 3, 0, 1), 4.5, dt);
+    B.lean = spring(this.lean, up ? this.lean[0] : clamp(Math.atan(B.v * rate / 9.81), -.62, .62), B.agile > 0 ? 11 : 8.5, .78, dt); this.into = damp(this.into, clamp(rate * .2, -.24, .24) * clamp(v / 3, 0, 1), 4.5, dt);
     // three hub gears: legs slow down at each change up
     const g = this.gear; if (I.go && g < 3 && v > [0, 4.2, 8.2][g]) this.gear++; else if (g > 1 && v < [0, 0, 3.3, 7][g]) this.gear--; if (g !== this.gear) { bus?.('gear', this.gear); this.ease = .22; } this.ease = Math.max(0, (this.ease || 0) - dt); B.cadence = damp(B.cadence, I.cadence ?? (I.go ? Math.max(1.2, v * [0, .95, .68, .57][this.gear]) * (this.ease > 0 ? .55 : 1) : 0), I.go ? 7 : 12, dt); B.crank += B.cadence * dt;
     this.still = v < .25 && !I.go && !up ? this.still + dt : 0; this.foot = damp(this.foot, this.still > .12 ? 1 : 0, this.still ? 6 : 9, dt);
@@ -63,7 +63,7 @@ export class Feel {
   }
   /** From behind: hangs on a soft line, so it drops back as you pull away and swings wide in a turn. */
   chase(cam, dt) {
-    const B = this.B, m = quiet.matches ? 0 : 1, v = Math.abs(B.v), p = B.pos, G = RIGS[B.rig] || RIGS.chase, D = G.d; let c = this.back; if (!c || Math.hypot(c.x - p.x, c.z - p.z) > 9) c = this.back = { x: p.x, z: p.z, a: B.yaw, d: D, y: B.y, side: 0, sway: 0 }; c.x = damp(c.x, p.x, 9, dt); c.z = damp(c.z, p.z, 9, dt); c.y = damp(c.y, B.y, 7, dt); c.a += angleTo(c.a, B.yaw) * (1 - Math.exp(-dt * (2.2 + v * .28)));
+    const B = this.B, m = quiet.matches ? 0 : 1, v = Math.abs(B.v), p = B.pos, G = RIGS[B.rig] || RIGS.chase, D = G.d; let c = this.back; if (!c || Math.hypot(c.x - p.x, c.z - p.z) > 9) c = this.back = { x: p.x, z: p.z, a: B.yaw, d: D, y: B.y, side: 0, sway: 0, px: p.x, pz: p.z, pa: B.yaw }; if (Math.hypot(p.x - c.px, p.z - c.pz) > 3) { c.px = p.x; c.pz = p.z; } /* put somewhere else, not ridden there */ const quick = B.agile > 0, k = quick ? 11 : 9; c.x = trail(c.x, c.px, p.x, k, dt); c.z = trail(c.z, c.pz, p.z, k, dt); c.px = p.x; c.pz = p.z; c.y = damp(c.y, B.y, 7, dt); { const to = c.a + angleTo(c.a, B.yaw), was = to - angleTo(c.pa, B.yaw); c.a = trail(c.a, was, to, quick ? 5 + v * .36 : 2.2 + v * .28, dt); c.pa = B.yaw; }
     const a = c.a + B.look, sx = Math.sin(a), sz = -Math.cos(a); let tx = c.x - sx * D, tz = c.z - sz * D, dx = tx - p.x, dz = tz - p.z, far = Math.hypot(dx, dz) || 1; dx /= far; dz /= far; let free = this.room(p.x, 1.45, p.z, dx, dz, far); const later = () => { let f = far; for (const t of [.18, .4]) f = Math.min(f, this.room(p.x, 1.45, p.z, dx, dz, far, t) + t * 2); return f; }; let next = later(); // something is about to drive in between: start moving up before it does
     // short of room: look for a way round to one side, and swing there gently
     let to = 0; if (Math.min(free, next) < far - .3 || Math.abs(c.sway) > .02) { let best = Math.min(free, next, far) - Math.abs(c.sway) * .5; for (const q of [.35, -.35, .7, -.7]) { const n = Math.cos(q), i = Math.sin(q), f = this.room(p.x, 1.45, p.z, dx * n - dz * i, dx * i + dz * n, far) - Math.abs(q) * 1.4 - Math.abs(q - c.sway) * .5; if (f > best + .25) { best = f; to = q; } } } c.sway = damp(c.sway, to, 3.2, dt); if (Math.abs(c.sway) > .004) { const n = Math.cos(c.sway), i = Math.sin(c.sway);[dx, dz] = [dx * n - dz * i, dx * i + dz * n]; free = this.room(p.x, 1.45, p.z, dx, dz, far); next = later(); } next = Math.min(free, Math.max(next, .8)); c.d = Math.min(free, Math.max(damp(c.d, next, next < c.d ? 7 : 2.4, dt), c.d - 8 * dt)); /* eight metres a second is brisk, not a cut */ let x = p.x + dx * c.d, z = p.z + dz * c.d;

@@ -16,7 +16,7 @@ import { Struggle } from './struggle.js';
 import { Reel } from './reel.js';
 import './snatch.css';
 
-const KEY = 'london-phone-snatcher', TIMES = ['now', 'morning', 'noon', 'golden', 'dusk', 'blue', 'night'], TIME_NAMES = { now: 'London now', morning: 'Morning', noon: 'Midday', golden: 'Golden hour', dusk: 'Dusk', blue: 'Blue hour', night: 'Night' }, RIG = ['chase', 'low', 'wide', 'eyes'], RIG_NAMES = { chase: 'Chase camera', low: 'Low camera', wide: 'Wide camera', eyes: 'Through the rider’s eyes' }, QUALITY = ['auto', 'low', 'medium', 'high'], MUSIC = ['on', 'own', 'off'];
+const KEY = 'london-phone-snatcher', TIMES = ['now', 'morning', 'noon', 'golden', 'dusk', 'blue', 'night'], TIME_NAMES = { now: 'London now', morning: 'Morning', noon: 'Midday', golden: 'Golden hour', dusk: 'Dusk', blue: 'Blue hour', night: 'Night' }, STEER = { gentle: .84, normal: 1.12, quick: 1.45 }, RIG = ['chase', 'low', 'wide', 'eyes'], RIG_NAMES = { chase: 'Chase camera', low: 'Low camera', wide: 'Wide camera', eyes: 'Through the rider’s eyes' }, QUALITY = ['auto', 'low', 'medium', 'high'], MUSIC = ['on', 'own', 'off'];
 const pickFrom = (L, r) => L[Math.floor(r * L.length) % L.length];
 /** The patches that can be played: one that lies in a piece of map (src/pieces.js) is offered only once that piece is part of the build. */
 const HERE = PATCHES.filter(p => !p.piece || PIECES.some(q => q.id === p.piece));
@@ -30,6 +30,7 @@ export class Snatch {
     this.hud = new Hud(g.root, {
       wake: () => g.sound.start(), start: id => this.begin(id), again: () => this.begin(this.patch.id), menu: () => this.title(), free: () => this.free(), pause: () => g.A.pause(), grab: () => g.A.key('snatch'), hop: () => g.A.key('hop'), view: () => g.A.key('view'), hold: (k, v) => g.A.hold(k, v), fight: k => { if (this.state === 'run' && g.mode() === 'ride') this.struggle.press(k); },
       music: () => { this.saved.music = MUSIC[(MUSIC.indexOf(this.saved.music) + 1) % 3]; this.save(); this.audio(); return this.saved.music; },
+      steer: () => { const L = Object.keys(STEER), k = this.saved.steer = L[(L.indexOf(this.saved.steer || 'normal') + 1) % L.length]; this.save(); this.handling(); return k; },
       quality: () => { const u = g.ui.saved, k = QUALITY[(QUALITY.indexOf(u.quality) + 1) % 4]; u.quality = k; g.A.quality(k); g.ui.save(); return k; },
       time: pick => { const u = g.ui.saved, k = TIMES.includes(pick) ? pick : TIMES[(TIMES.indexOf(u.time) + 1) % TIMES.length]; u.time = this.saved.hour = k; this.save(); g.A.weather(); return TIME_NAMES[k]; }, tour: on => this.tour(on), step: n => this.reel?.step(n), rideHere: () => this.rideHere(), point: (x, y) => { if (this.reel) { this.reel.mx = x; this.reel.my = y; } },
       credits: () => this.credits(), rider: id => { this.saved.rider = id; this.save(); this.double.set(this.rider); },
@@ -42,14 +43,16 @@ export class Snatch {
   begin(id) { this.start(id).catch(e => { console.error(e); this.title(); this.hud.note('That ride would not start', 'Please try again.', 4000); }); }
   /** The next place for the camera: behind, low, wide, or the rider's own eyes. */
   view() { const k = this.saved.rig = RIG[(RIG.indexOf(this.saved.rig || 'chase') + 1) % RIG.length]; this.save(); this.rig(); this.hud.note(RIG_NAMES[k], '', 1100); }
-  rig() { const B = this.g.bike, k = RIG.includes(this.saved.rig) ? this.saved.rig : 'chase', v = k === 'eyes' ? 0 : 1; B.rig = k; if (B.view !== v) B.setView(v); }
+  /** How sharply the bars answer, as chosen. In the plain city (?ride) the bike keeps its own manners. */
+  handling() { this.g.bike.agile = STEER[this.saved.steer] || STEER.normal; }
+  rig() { this.handling(); const B = this.g.bike, k = RIG.includes(this.saved.rig) ? this.saved.rig : 'chase', v = k === 'eyes' ? 0 : 1; B.rig = k; if (B.view !== v) B.setView(v); }
   /** main.js asks: is the picture behind the title settled, so that its speed says something about this computer? */
   get steady() { return this.state === 'title' && this.reel?.stage === 'show' && this.reel.t > 3; }
   /** The sights alone, without the title over them. */
   tour(on) { this.touring = !!on && !!this.reel?.on && this.state === 'title'; this.hud.tour(this.touring); }
   /** From a view to the street beside it, in the plain city. */
   rideHere() { const g = this.g, V = this.reel?.view; if (!V) return; const [x, z] = project(V.ride[0], V.ride[1]); this.leave(); g.A.land(x, z, V.ride[2]); }
-  leave() { this.reel?.stop(); this.hud.veil(false); this.tour(false); this.struggle.stop(); this.state = 'off'; this.hud.title(false); this.hud.run(false); this.hud.over(false); this.g.root.classList.remove('snatch'); this.audio(); }
+  leave() { this.handling(); this.reel?.stop(); this.hud.veil(false); this.tour(false); this.struggle.stop(); this.state = 'off'; this.hud.title(false); this.hud.run(false); this.hud.over(false); this.g.root.classList.remove('snatch'); this.audio(); }
   /** What the game makes of a struggle (struggle.js): the words, the sounds, and who ends up with what. */
   rulings() {
     const g = this.g, over = p => [p.x, p.y + 2.1, p.z], say = (L, p) => this.hud.pop(pickFrom(L, this.rnd()), 'say', over(p), g.camera), k = () => this.struggle.k; // how hard this one is: the further into the run, the more a lost fight costs
@@ -92,6 +95,7 @@ export class Snatch {
     const ui = this.g.ui, toast = ui.toast.bind(ui), hint = ui.hint.bind(ui), open = ui.open.bind(ui); ui.toast = (...a) => { if (!this.on) toast(...a); }; ui.hint = (h, ms) => hint(this.on ? '' : h, ms);
     ui.open = tab => { open(tab); const p = ui.panel, sec = p.querySelector('section'), nav = p.querySelector('nav'); if (!sec) return; if (this.on) for (const b of [...nav.children]) if (/^(Jobs|Fox|Album|Bike)$/.test(b.textContent)) b.remove();
       if (ui.tab === 'keys' && this.on) sec.innerHTML = KEYS; if (ui.tab !== 'ride') return; const row = document.createElement('div'); row.className = 'row'; row.innerHTML = '<span>Phone Snatcher</span>'; const add = (t, f) => { const b = document.createElement('button'); b.textContent = t; b.onclick = f; row.append(b); };
+      { const d = document.createElement('div'); d.className = 'row'; d.innerHTML = '<span>Steering</span>'; for (const k in STEER) { const b = document.createElement('button'); b.textContent = k[0].toUpperCase() + k.slice(1); b.setAttribute('aria-pressed', String(k === (this.saved.steer || 'normal'))); b.onclick = () => { this.saved.steer = k; this.save(); this.handling(); ui.open('ride'); }; d.append(b); } sec.prepend(d); }
       if (this.busy) { add('Restart the run', () => { this.g.A.resume(); this.begin(this.patch.id); }); add('End the run', () => { this.g.A.resume(); this.end('quit'); }); } else add('Back to the title', () => { this.g.A.resume(); this.title(); }); sec.prepend(row); };
   }
   // ---- before a run
@@ -112,7 +116,7 @@ export class Snatch {
     }
     if (P.piece) this.hud.note('Unfolding ' + P.name, 'One moment.', 9000); g.still(true); await g.A.land(x, z, P.at[2]); if (this.state !== 'brief') return;
     if (g.mode() !== 'ride') { this.hud.note('That part of London would not load', 'Check the connection and try again.', 5000); return this.title(); }
-    this.rig(); this.drops.survey(); this.hud.noteEl.classList.add('off'); this.hud.set(this.figures());
+    this.rig(); g.fresh?.(); this.drops.survey(); this.hud.noteEl.classList.add('off'); this.hud.set(this.figures());
   }
   /** How far into the run it is, 0 easy to 1 very hard, and the level that is, 1 to 5: every phone taken makes the street angrier and the police keener (LEVEL in rules.js). */
   get hard() { return hardness(this.taken); }

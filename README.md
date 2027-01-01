@@ -77,6 +77,7 @@ Every one of these numbers is a pair in `src/snatch/rules.js`, written `[at leve
 | The light, along the foot of the title | London as it is now, morning, midday, golden hour, dusk, blue hour or night. The choice is kept for the next visit. T steps through them while you ride |
 | See London | Clears the title and leaves the city: Tower Bridge, Westminster, the London Eye, St Paul's and Admiralty Arch. Left and right move between them. Esc goes back |
 | Ride here | Puts you on the street beside the view, in the free ride |
+| Steering | Gentle, normal or quick. On the title, or under Ride in the pause menu. A tap is a small correction and a key held is a tight turn |
 | V, during a run | Next camera: chase, low, wide, or through the rider's eyes |
 
 Phones keep the street behind the title, because they only hold one part of London at a time. The views are in `src/snatch/reel.js`.

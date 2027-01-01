@@ -9,7 +9,7 @@ export const money = n => '£' + Math.round(n).toLocaleString('en-GB');
 export const clock = s => { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const PHONE = '<svg viewBox="0 0 12 20" aria-hidden="true"><rect x="1" y="1" width="10" height="18" rx="2.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="15.6" r="1.1" fill="currentColor"/></svg>';
 const ARROW = '<svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0-10 8 8 0 4-8 8Z" fill="currentColor"/></svg>';
-const MUSIC = { on: 'Music: on', own: 'Music: my own', off: 'Music: off' }, GFX = { auto: 'Graphics: auto', low: 'Graphics: low', medium: 'Graphics: medium', high: 'Graphics: high' };
+const MUSIC = { on: 'Music: on', own: 'Music: my own', off: 'Music: off' }, STEER = { gentle: 'Steering: gentle', normal: 'Steering: normal', quick: 'Steering: quick' }, GFX = { auto: 'Graphics: auto', low: 'Graphics: low', medium: 'Graphics: medium', high: 'Graphics: high' };
 
 export class Hud {
   /** root: the game's #ui. on: what the buttons do: { wake, start(id), again, menu, free, pause, grab, hop, view, hold(key, down), fight(button), music(), quality(), time(), credits } */
@@ -63,7 +63,7 @@ export class Hud {
       T.append(L); T.onpointermove = e => { if (e.pointerType === 'mouse') this.on.point(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1); }; this.light(opts.time); T.classList.add('wide'); if (this.seen) this.caption(this.seen);
     }
     const row = el('div', 'sn-row', '', box), btn = (t, f) => { const q = el('button', '', '', row); q.textContent = t; q.onclick = () => { this.on.wake(); f(q); }; return q; };
-    btn('How to play', () => this.how()); btn(MUSIC[s.music] || MUSIC.on, q => { q.textContent = MUSIC[this.on.music()]; }); btn(GFX[opts.quality] || GFX.auto, q => { q.textContent = GFX[this.on.quality()]; }); if (!opts.tour) btn('Time of day', q => { q.textContent = this.on.time(); }); btn('Free ride', () => this.on.free()); btn('Credits', () => this.on.credits());
+    btn('How to play', () => this.how()); btn(MUSIC[s.music] || MUSIC.on, q => { q.textContent = MUSIC[this.on.music()]; }); btn(STEER[s.steer] || STEER.normal, q => { q.textContent = STEER[this.on.steer()]; }); btn(GFX[opts.quality] || GFX.auto, q => { q.textContent = GFX[this.on.quality()]; }); if (!opts.tour) btn('Time of day', q => { q.textContent = this.on.time(); }); btn('Free ride', () => this.on.free()); btn('Credits', () => this.on.credits());
     el('p', 'sn-small', FICTION, box); if (!s.runs && !s.seen) { s.seen = 1; this.how(); } go.focus({ preventScroll: true });
   }
   how() { const S = this.sheet; S.innerHTML = ''; const c = el('div', 'sn-box', '<h2>How to play</h2>', S), u = el('ol', '', '', c); for (const [b, t] of HOW) { const li = el('li', '', '', u); el('b', '', '', li).textContent = b; li.append(t); } el('p', 'sn-small', '', c).textContent = this.touch ? 'Slide a thumb anywhere to steer. The bike pedals by itself: Brake slows it, and held it rolls you back. Boost is a burst from the battery.' : 'Space or E snatches. W A S D or the arrow keys ride, Shift is a burst from the battery, X hops a kerb.'; const ul = el('ul', 'sn-tips', '', c); for (const t of TIPS) el('li', '', '', ul).textContent = t; const b = el('button', 'sn-go', 'Got it', c); b.onclick = () => S.classList.add('off'); S.classList.remove('off'); b.focus({ preventScroll: true }); }

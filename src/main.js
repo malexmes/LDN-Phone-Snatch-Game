@@ -26,7 +26,7 @@ import { Spill, THROW } from './spill.js';
 import { Jar } from './jar.js';
 import { setNoise, materials } from './kit.js';
 import { Horizon } from './horizon.js';
-import { Pace } from './pace.js';
+import { Pace, STEPS } from './pace.js';
 import { wallSurface } from './facade/surface.js'; import { rooms } from './facade/shops.js';
 import { Pieces } from './pieces.js';
 import { settleDown, look as nearGround } from './settle.js';
@@ -50,10 +50,9 @@ const A = {
   land(x, z, yaw) { const far = pieces?.at(x, z); if (far && far.state !== 'here' && !far.lost) { ui.toast('Opening ' + far.name, 'One moment, please.', '', 6000); return pieces.load(far, true).then(p => { far.lost = !p; A.land(x, z, yaw); far.lost = false; }); } const g = (yaw !== undefined && streets.nearest(x, z, 70, 5, yaw * Math.PI / 180)) || streets.nearest(x, z, 260, 6) || streets.nearest(x, z, 600, 7); if (!g) return; put(g, yaw); descend(); }, weather() { settled = 0; now.apply(true); }, sky: () => now, traffic(k) { settled = 0; real.follow(k === 'live'); traffic.density = (k === 'live' ? 1 : +k) * q.cars; if (!traffic.density) traffic.clear(); }, roads: () => real,
   quality(k) {
     auto = k === 'auto';
-    quality(auto ? (self.LPS_BARE ? 'low' : matchMedia('(pointer: coarse)').matches ? 'medium' : 'high') : k); // plainest after a ride that the phone ended
-    pace.top = finish.level;
-    pace.reset();
-    pace.tried = pace.stay = false;
+    rung = STEPS.length - 1; quality(auto ? (self.LPS_BARE ? 'low' : matchMedia('(pointer: coarse)').matches ? 'medium' : 'high') : k); // plainest after a ride that the phone ended
+    pace.top = rung = STEPS.findLastIndex(s => s[0] === (auto ? ['low', 'medium', 'high'][finish.level] : k));
+    pace.fresh();
   },
   volume(v) { sound.volume(v); }, dockCount: () => props.docks.length, photo(on) { photo(on); }, snap() { if (mode === 'photo') want = true; },
   company: () => together, beside(r) { A.land(r.x, r.z); ui.toast('Off to ' + r.name, 'Orange arrows on the dial point to other riders.', '', 5000); }, livery(id) { settled = 0; bike.dress(id); }, foxStats: () => fox.all,
@@ -66,12 +65,12 @@ const A = {
 const devices = A.devices = new Devices(new Buttons({ hold: A.hold, tap: k => { if (k === 'map') A.map(); else if (mode === 'ride' || mode === 'docked') act(k); }, chosen: () => ui.saved.buttons, shown: (b, on) => ui.pressed(b, on) }), lost => { ui.connected(); if (lost) ui.toast(`${lost} is gone`, 'It connects again by itself once it is back.'); }), record = A.record = new Record();
 const real = new LiveRoads(), cars = () => (real.there && ui.saved.live ? 1 : +ui.saved.city) * q.cars; // asks at once, so that the answer is there before the first car
 const now = new Now(real, () => sky, () => ui.saved, () => together?.time);
-let pieces, cities = [], roads, plaques, back = 'ride', auto = true, fly = null, frames = 0; const pace = new Pace();
+let pieces, cities = [], roads, plaques, back = 'ride', auto = true, fly = null, frames = 0, rung = STEPS.length - 1; const pace = new Pace();
 
-function quality(k) {
+function quality(k, share = auto ? STEPS[rung][1] : 1) {
   settled = 0;
   q = region.on ? { ...Q[k], far: Math.min(Q[k].far, region.sight) } : Q[k]; // a phone draws as far as it has built
-  const d = Math.min(devicePixelRatio, q.dpr), w = innerWidth, h = innerHeight;
+  const d = Math.min(devicePixelRatio, q.dpr) * share, w = innerWidth, h = innerHeight;
   renderer.setPixelRatio(d);
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
@@ -175,7 +174,7 @@ async function boot() {
   scene.add(roads = roadMap(streets)); roads.visible = false; A.quality(ui.saved.quality); A.weather(); sound.volume(ui.saved.vol); traffic.density = cars(); real.begin({ streets, traffic, props, world, bike, game }, !!ui.saved.live); addEventListener('resize', () => quality(quality.k)); const s = STARTS[0], [x, z, to] = self.FROM || project(s[1], s[2]) /* FROM: a place handed in by whatever page opens the game, perhaps with the way to face */, by = await together.start(), g = by && streets.nearest(by.x - Math.sin(by.yaw) * 9, by.z + Math.cos(by.yaw) * 9, 60, 6); g ? put(g, by.yaw * 180 / Math.PI) : put((self.FROM && to !== undefined && streets.nearest(x, z, 80, 5, to * Math.PI / 180)) || streets.nearest(x, z, 80, 5) || streets.nearest(x, z, 260, 6), self.FROM ? to : s[3]); // near other riders, if there are any
   if (props.L.plaque) plaques = new Plaques(scene, props.L.plaque, extras.plaque);
   spill = new Spill({ bike, camera, streets, people: traffic.people, sound, ui, keepIn: p => ground.keepIn(p) }); spill.done = () => { fly = { t: 0, d: .7, from: cam0() }; };
-  if (!PLAIN) { snatch = new Snatch({ A, ui, world, settling: () => waiting.size > 0, bike, streets, traffic, sound, scene, camera, spill, jar, K, root, few: phone, mode: () => mode, flying: () => !!fly, prepare: o => world.prepare?.(o), still(on) { fly = null; if (on) mode = 'still'; else if (mode === 'still') mode = 'ride'; } }); ui.extra = (c, B) => snatch.dial(c, B); ui.quiet = () => snatch.on; }
+  if (!PLAIN) { snatch = new Snatch({ A, ui, world, settling: () => waiting.size > 0, fresh: () => pace.fresh(), bike, streets, traffic, sound, scene, camera, spill, jar, K, root, few: phone, mode: () => mode, flying: () => !!fly, prepare: o => world.prepare?.(o), still(on) { fly = null; if (on) mode = 'still'; else if (mode === 'still') mode = 'ride'; } }); ui.extra = (c, B) => snatch.dial(c, B); ui.quiet = () => snatch.on; }
   together.onknock = (how, name) => { if (mode !== 'ride' || spill.on) return; const v = Math.hypot(...how.by); if (fox.on || !spill.start(how)) { bus('bump', v); jar.hit(.5, 0, how.by); bike.v *= .3; } else thrown(v); ui.toast(fox.on ? `${name} ran into you` : `${name} knocked you off`, ui.saved.rammed ? '' : 'Rather not? Choose “Leave me be” in the Menu.', '', 3500); ui.saved.rammed = 1; ui.save(); };
   together.onram = name => { if (!together.round) ui.toast(`You knocked ${name} off`, '', '', 2200); };
   bike.traffic = traffic; sound.attach({ now, traffic, life, props, streets, sky, camera, gp, bp, bounds: ground.bounds });
@@ -265,7 +264,7 @@ function thrown(v) { jar.hit(.6 + v * .03, .05 + v * .006, spill.vel.some(Boolea
 /** One step of the world, without drawing it. */
 function sim(dt) {
   const live = mode !== 'pause' && mode !== 'load' && mode !== 'photo'; if (live) { clock += dt; const T = together.time; if (T !== undefined) { const e = ((T - clock) % 34 + 51) % 34 - 17; clock += Math.abs(e) < .1 ? 0 : clamp(e, -.3 * dt, .3 * dt); } } /* the lights change every 34 s, for everybody at the same moment: a game that is out of step drifts there */ U.uTime.value = clock; const p = bike.pos;
-  I.go = !!K.go || touch.on; const pinch = devices.brake; I.brake = !!K.brake || pinch > 0; I.grip = K.brake ? 1 : pinch; I.brakeHeld = !I.brake ? 0 : (devices.buttons.doing('brake') || pinch) && bike.v > .1 ? -.8 /* a lever is held to stop, so wait longer before rolling back */ : I.brakeHeld + dt; I.sprint = !!K.sprint || touch.on && !!together?.plays; /* on a touchscreen there is no key for it, and in tag it matters */ I.skid = !!K.skid; I.back = !!K.back; I.steer = clamp((K.right ? 1 : 0) - (K.left ? 1 : 0) + touch.steer + devices.steer, -1, 1); if (fly && mode === 'ride') { I.go = I.hop = false; I.steer = 0; } snatch?.drive(I, dt, K); devices.drive(I, bike.v, !!fly);
+  I.go = !!K.go || touch.on; const pinch = devices.brake; I.brake = !!K.brake || pinch > 0; I.grip = K.brake ? 1 : pinch; I.brakeHeld = !I.brake ? 0 : (devices.buttons.doing('brake') || pinch) && bike.v > .1 ? -.8 /* a lever is held to stop, so wait longer before rolling back */ : I.brakeHeld + dt; I.sprint = !!K.sprint || touch.on && !!together?.plays; /* on a touchscreen there is no key for it, and in tag it matters */ I.skid = !!K.skid; I.back = !!K.back; I.steer = clamp((K.right ? 1 : 0) - (K.left ? 1 : 0) + touch.steer + devices.steer, -1, 1); I.keys = !!(K.left || K.right); if (fly && mode === 'ride') { I.go = I.hop = false; I.steer = 0; } snatch?.drive(I, dt, K); devices.drive(I, bike.v, !!fly);
   if (K.up || K.down) { nod = I.looking = true; bike.camPitch = clamp(bike.camPitch + ((K.up ? 1 : 0) - (K.down ? 1 : 0)) * 1.5 * dt, -1, 1.1); } else if (nod) nod = I.looking = false; // from the buttons of a smart bike or a controller; the head comes back by itself
   if (mode === 'ride' || mode === 'docked') pieces?.update(p.x, p.z); else if (mode === 'aloft' && !fly) pieces?.update(aloft.x, aloft.z, 0);
   if (mode === 'ride') { if (spill.on) spill.update(dt, I); else (fox.on ? fox : bike).update(dt, I, bus); I.hop = false; if (spill.on !== 'fall' && spill.on !== 'mount') knocks(p, dt); const [x0, z0, x1, z1] = ground.bounds; p.x = clamp(p.x, x0 + 6, x1 - 6); p.z = clamp(p.z, z0 + 6, z1 - 6); ground.keepIn(p); if (region.on && region.keep(p) > .01) snatch?.rim?.(); if (!spill.on && !fly) { const v = together.ram(bike); if (v) { sound.one('crash', clamp(.25 + v * .03, .3, .65)); jar.hit(.35 + v * .03, .03 + v * .004, bike.fwd()); bike.v *= .6; } } bike.boost = snatch?.on ? snatch.boost : together.it && !touch.on ? 1.12 : 1; if (traffic.touch && bike.v > 1) bike.v *= Math.exp(-dt * 7); if (!fox.on) ui.saved.metres += Math.abs(bike.v) * dt; const n = game.update(dt, clock, !fly, !!spill.on); if (n) ui.toast(n.title, n.text, n.note); snatch?.update(dt, clock, !!fly, spill.on); fox.on ? ui.bones(fox.saved) : ui.trip(game.trip); if (I.push !== undefined && !fly) record.add(dt, p, bike.v, devices.watts, devices.rpm, devices.bpm); ui.sign.tick(dt, bike.v, devices, record); ui.route = game.route; } else if (mode === 'docked') game.update(dt, clock, false);
@@ -295,7 +294,7 @@ function render(raw, dt) {
   jar.draw(camera, () => finish.render(scene, camera, sky.exposure * (horizon?.lift || 1)));
   if (want) { want = false; ui.snapped(game.snap(camera, canvas)); }
   // step down if this machine cannot keep up
-  flight?.frame(); if ((mode === 'ride' || mode === 'still' && snatch?.steady) && !document.hidden) { frames++; const d = auto ? pace.frame(raw * 1000, finish.level, !waiting.size && !world.busy) : 0; if (d) quality(['low', 'medium', 'high'][finish.level + d]); }
+  flight?.frame(); if ((mode === 'ride' || mode === 'still' && snatch?.steady) && !document.hidden) { frames++; const d = auto ? pace.frame(raw * 1000, rung, !waiting.size && !world.busy) : 0; if (d) { rung = clamp(rung + d, 0, STEPS.length - 1); quality(...STEPS[rung]); } }
 }
 function see() {
   const p = bike.pos; for (const s of SIGHTS) if (!ui.saved.found.includes(s[0])) { const [x, z] = project(s[1], s[2]); if (Math.hypot(x - p.x, z - p.z) < s[3]) { ui.saved.found.push(s[0]); ui.save(); game.unlocks(); ui.marks(); sound.found(); if (s[0] === 'Elizabeth Tower') setTimeout(() => sound.chime(), 700); ui.toast(s[0], s[4], `${ui.saved.found.length} of ${SIGHTS.length} sights`); break; } }
